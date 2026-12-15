@@ -34,7 +34,7 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .mcard .row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
 .mcard .brandm{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .mcard .brandm img{width:24px;height:24px;filter:brightness(0) invert(1)}
-.mcard .rc{width:34px;height:34px;border-radius:50%;background:#fff;padding:1px}
+.mcard .rc{width:46px;height:46px;border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
 .mcard .grp{font-size:3.7rem;font-weight:800;letter-spacing:-.05em;line-height:.9;position:absolute;right:22px;bottom:18px;z-index:1}
 .mcard .who{position:absolute;left:22px;bottom:20px;z-index:1}
 .mcard .who b{display:block;font-size:1.15rem;letter-spacing:-.01em}
@@ -135,7 +135,7 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .welcome p{color:var(--mute);max-width:360px;margin-bottom:30px}
 .welcome .btns{display:grid;gap:10px;width:100%;max-width:360px}
 .welcome .rcx{display:flex;align-items:center;gap:10px;margin-top:34px;font-size:.78rem;color:var(--mute);text-align:left}
-.welcome .rcx img{width:40px;height:40px;border-radius:50%}
+.welcome .rcx img{width:56px;height:56px;border-radius:50%}
 .success{text-align:center;padding-top:10px}
 .success .okc{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#34D399,#059669);box-shadow:0 20px 50px -12px rgba(16,185,129,.7);animation:pop .7s var(--ease)}
 .success .okc svg{width:40px;height:40px;color:#03281c}
@@ -224,7 +224,7 @@ async function vWelcome(){
   B().innerHTML=`<div class="welcome"><img class="lg" src="assets/logo.svg" alt="RaktSetu logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
   <p>Rotary District 3170's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
   <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About RaktSetu</a></div>
-  <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b></div></div></div>`;
+  <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b><br><span class="tiny">President: Rtn. Nikhil Jayant Dixit</span></div></div></div>`;
 }
 async function vLogin(){
   B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a><h1 class="t">Welcome <em>back.</em></h1><p class="muted" style="margin-bottom:22px">Sign in with your mobile number.</p>

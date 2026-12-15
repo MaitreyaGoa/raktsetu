@@ -1,7 +1,7 @@
 /* RaktSetu service worker: network-first for pages, cache fallback offline,
    and opens the right screen when a notification is tapped. */
-const CACHE = 'raktsetu-v1';
-const SHELL = ['./', 'index.html', 'app.html', 'css/rs.css', 'js/config.js', 'js/store.js', 'js/ui.js', 'assets/logo.svg', 'assets/icon-192.png', 'assets/rc-bhatagram.webp', 'assets/fonts/jakarta.woff2', 'assets/fonts/instrument.woff2', 'assets/fonts/instrument-italic.woff2'];
+const CACHE = 'raktsetu-v2';
+const SHELL = ['./', 'index.html', 'app.html', 'css/rs.css', 'js/config.js', 'js/store.js', 'js/ui.js', 'assets/logo.svg', 'assets/icon-192.png', 'assets/rc-bhatagram.webp', 'assets/president.jpg', 'assets/fonts/jakarta.woff2', 'assets/fonts/instrument.woff2', 'assets/fonts/instrument-italic.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

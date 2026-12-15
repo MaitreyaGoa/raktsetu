@@ -25,6 +25,8 @@ section{padding:84px 0}
 /* nav */
 .nav{position:fixed;top:12px;left:0;right:0;z-index:50}
 .nav .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 10px 9px 16px;border-radius:999px}
+.navrc{display:flex;align-items:center;padding-left:12px;margin-left:4px;border-left:1px solid var(--line2)}
+.navrc img{width:40px;height:40px;border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .nav ul{display:none;list-style:none;gap:4px}
 .nav ul a{display:block;padding:9px 14px;border-radius:99px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--mute);transition:.2s}
 .nav ul a:hover{color:var(--ink);background:var(--glass2)}
@@ -41,7 +43,7 @@ section{padding:84px 0}
 .hero .ctas .btn{height:56px;padding:0 26px;font-size:1rem}
 .trust{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:34px;font-size:.84rem;color:var(--mute)}
 .trust .rc{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--glass);border:1px solid var(--line)}
-.trust .rc img{width:34px;height:34px;border-radius:50%}
+.trust .rc img{width:40px;height:40px;border-radius:50%}
 .trust .rc b{display:block;color:var(--ink);font-size:.82rem;line-height:1.15}
 .trust .rc span{font-size:.7rem}
 .trust .t{display:flex;align-items:center;gap:7px}
@@ -173,6 +175,25 @@ section{padding:84px 0}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding:0 0 20px;color:var(--mute);font-size:.94rem}
 
+
+/* initiative */
+.init{display:grid;gap:22px;padding:22px;overflow:hidden}
+@media(min-width:860px){.init{grid-template-columns:300px 1fr;gap:40px;padding:30px;align-items:center}}
+.init .ph{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/4;max-width:300px;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+.init .ph img{width:100%;height:100%;object-fit:cover}
+.init .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(9,6,13,.85))}
+.init .ph figcaption{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+.init .ph figcaption b{display:block;font-size:1.05rem}
+.init .ph figcaption span{font-size:.8rem;color:#FFD27A;font-weight:700}
+.init h2{font-size:clamp(1.8rem,4.4vw,2.8rem);line-height:1.05;letter-spacing:-.035em;margin:14px 0 12px}
+.init h2 em{font-family:var(--serif);font-weight:400}
+.init p{color:var(--mute);max-width:560px}
+.init .club{display:flex;align-items:center;gap:14px;margin-top:22px;padding:12px 16px 12px 12px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);width:fit-content;max-width:100%}
+.init .club img{width:76px;height:76px;border-radius:50%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.init .club b{display:block}
+.init .club span{font-size:.82rem;color:var(--mute)}
+.init .pres{margin-top:12px;font-size:.92rem}
+.init .pres b{color:var(--ink)}
 /* cta + footer */
 .cta{padding:clamp(34px,6vw,64px);text-align:center;background:radial-gradient(70% 120% at 50% 0%,rgba(225,29,72,.35),transparent 70%),linear-gradient(160deg,var(--glass2),var(--glass));border-radius:var(--r-lg)}
 .cta h2{font-size:clamp(2rem,5.6vw,3.6rem);line-height:1.02;letter-spacing:-.04em;margin-bottom:14px}
@@ -187,7 +208,7 @@ footer ul{list-style:none;display:grid;gap:8px;font-size:.92rem}
 footer ul a{text-decoration:none;color:var(--mute)}
 footer ul a:hover{color:var(--ink)}
 .rc-line{display:flex;align-items:center;gap:12px;margin-top:20px}
-.rc-line img{width:52px;height:52px;border-radius:50%}
+.rc-line img{width:64px;height:64px;border-radius:50%}
 .rc-line b{display:block;font-size:.92rem}
 .rc-line span{font-size:.8rem;color:var(--mute)}
 .legal{margin-top:34px;font-size:.78rem;color:var(--faint);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
@@ -203,11 +224,13 @@ footer ul a:hover{color:var(--ink)}
       <a class="brand" href="#top" aria-label="RaktSetu home">
         <img src="assets/logo.svg" alt="" width="36" height="36">
         <div><b>Rakt<span>Setu</span></b><small>Rotary District 3170</small></div>
+        <span class="navrc"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="40" height="40"></span>
       </a>
       <ul>
         <li><a href="#how">How it works</a></li>
         <li><a href="#live">Live requests</a></li>
         <li><a href="#compat">Who can donate</a></li>
+        <li><a href="#club">Our club</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <a class="btn btn-primary btn-sm" href="app.html">Open app</a>
@@ -371,6 +394,22 @@ footer ul a:hover{color:var(--ink)}
     </div>
   </section>
 
+  <section id="club" style="padding-top:20px">
+    <div class="wrap">
+      <div class="init glass hl reveal">
+        <figure class="ph"><img src="assets/president.jpg" alt="Rtn. Nikhil Jayant Dixit, President of Rotary Club of Bhatagram" loading="lazy" width="600" height="800"><figcaption><b>Rtn. Nikhil Jayant Dixit</b><span>President 2026–27</span></figcaption></figure>
+        <div>
+          <span class="eyebrow">An initiative of</span>
+          <h2>Rotary Club of <em>Bhatagram.</em></h2>
+          <p>RaktSetu is a service project of Rotary Club of Bhatagram, Bicholim, built so that no family in our district has to search alone for blood. Rotarians verify every request and keep the donor network running.</p>
+          <div class="club"><img src="assets/rc-bhatagram-512.webp" alt="Rotary Club of Bhatagram logo" width="76" height="76"><div><b>Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
+          <p class="pres">Led by club President <b>Rtn. Nikhil Jayant Dixit</b> and the Board of Directors 2026–27.</p>
+          <a class="btn btn-ghost btn-sm" href="https://www.rcbhatagram.com" target="_blank" rel="noopener" style="margin-top:16px">Know more at rcbhatagram.com __RIGHT__</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="faq">
     <div class="wrap">
       <div class="sec-h reveal"><span class="eyebrow">Questions</span><h2>Good to <em>know.</em></h2></div>
@@ -400,7 +439,7 @@ footer ul a:hover{color:var(--ink)}
     <div class="cols">
       <div>
         <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Rotary's blood donor network</small></div></a>
-        <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
+        <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span><br><span>President 2026–27: Rtn. Nikhil Jayant Dixit</span></div></div>
       </div>
       <div><h5>RaktSetu</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
       <div><h5>Contact</h5><ul id="contact"></ul></div>
