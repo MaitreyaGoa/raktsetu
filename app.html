@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/rs.css">
@@ -33,7 +33,7 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .mcard::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 0%,rgba(255,255,255,.3),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);pointer-events:none}
 .mcard .row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
 .mcard .brandm{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.mcard .brandm img{width:24px;height:24px;filter:brightness(0) invert(1)}
+.mcard .brandm img{width:30px;height:30px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .mcard .rc{width:46px;height:46px;border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
 .mcard .grp{font-size:3.7rem;font-weight:800;letter-spacing:-.05em;line-height:.9;position:absolute;right:22px;bottom:18px;z-index:1}
 .mcard .who{position:absolute;left:22px;bottom:20px;z-index:1}
@@ -176,7 +176,7 @@ const greet = () => { const h=new Date().getHours(); return h<12?'Good morning':
 
 /* ---------- shell ---------- */
 function topbar(){
-  return `<div class="top"><a class="brand" href="#/home"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
+  return `<div class="top"><a class="brand" href="#/home"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
   <div class="r">${UI.previewBadge()}${ME?`<a class="avatar" href="#/profile" aria-label="Profile">${esc(first(ME.name)[0]||'R')}</a>`:''}</div></div>`;
 }
 function tabbar(route){
@@ -188,7 +188,7 @@ function tabbar(route){
 }
 function memberCard(u){
   const roles=(u.roles||[]).map(r=>`<span>${r==='donor'?'Donor':'Receiver'}</span>`).join('');
-  return `<div class="mcard"><div class="row"><div class="brandm"><img src="assets/logo.svg" alt="">Rotary Blood Bank</div><img class="rc" src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram"></div>
+  return `<div class="mcard"><div class="row"><div class="brandm"><img src="assets/mark.webp" alt="">Rotary Blood Bank</div><img class="rc" src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram"></div>
   <div class="who"><b>${esc(u.name)}</b><span class="code">${esc(u.code)}</span><div class="roles">${roles}</div></div><div class="grp">${esc(u.bloodGroup)}</div></div>`;
 }
 function eligibility(u){
@@ -221,7 +221,7 @@ function goNext(){ const n=sessionStorage.getItem('rs_next'); sessionStorage.rem
 
 /* ---------- views ---------- */
 async function vWelcome(){
-  B().innerHTML=`<div class="welcome"><img class="lg" src="assets/logo.svg" alt="Rotary Blood Bank Goa logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
+  B().innerHTML=`<div class="welcome"><img class="lg" src="assets/mark.webp" alt="Rotary Blood Bank Goa logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
   <p>Rotary District 3170's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
   <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About Rotary Blood Bank Goa</a></div>
   <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b><br><span class="tiny">President: Rtn. Nikhil Jayant Dixit</span></div></div></div>`;

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="description" content="Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood across Rotary District 3170. An initiative of Rotary Club of Bhatagram.">
 <meta name="theme-color" content="#09060D">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Rotary Blood Bank Goa · Be the bridge between a donor and a life">
@@ -108,7 +108,7 @@ section{padding:84px 0}
 .idcard::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 10%,rgba(255,255,255,.28),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px)}
 .idcard .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .idcard .top .brand b{font-size:1rem}
-.idcard .top img{width:26px;height:26px;filter:brightness(0) invert(1)}
+.idcard .top img{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .idcard .grp{position:absolute;right:20px;bottom:14px;font-size:3.6rem;font-weight:800;letter-spacing:-.05em;line-height:1;z-index:1}
 .idcard .who{position:absolute;left:22px;bottom:18px;z-index:1}
 .idcard .who b{display:block;font-size:1.08rem}
@@ -208,6 +208,8 @@ footer h5{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:v
 footer ul{list-style:none;display:grid;gap:8px;font-size:.92rem}
 footer ul a{text-decoration:none;color:var(--mute)}
 footer ul a:hover{color:var(--ink)}
+.flogo{margin-top:18px;width:200px;padding:16px;border-radius:22px;background:#fff;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}
+.flogo img{width:100%;height:auto}
 .rc-line{display:flex;align-items:center;gap:12px;margin-top:20px}
 .rc-line img{width:64px;height:64px;border-radius:50%}
 .rc-line b{display:block;font-size:.92rem}
@@ -223,7 +225,7 @@ footer ul a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="bar glass">
       <a class="brand" href="#top" aria-label="Rotary Blood Bank Goa home">
-        <img src="assets/logo.svg" alt="" width="36" height="36">
+        <img src="assets/mark.webp" alt="" width="36" height="36">
         <div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div>
         <span class="navrc"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="40" height="40"></span>
       </a>
@@ -305,7 +307,7 @@ footer ul a:hover{color:var(--ink)}
           <h3>One registration. A member card for life.</h3>
           <p>Sign up as a donor, a receiver or both. You get a member ID instantly, and your blood group stays on file for when it's needed.</p>
           <div class="idcard" aria-hidden="true">
-            <div class="top"><div class="brand"><b>Rotary Blood Bank</b></div><img src="assets/logo.svg" alt=""></div>
+            <div class="top"><div class="brand"><b>Rotary Blood Bank</b></div><img src="assets/mark.webp" alt=""></div>
             <div class="chipx"></div>
             <div class="who"><b>Your Name</b><span>RS-7KQ2MX</span></div>
             <div class="grp">B+</div>
@@ -439,7 +441,8 @@ footer ul a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
+        <a class="brand" href="#top"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
+        <div class="flogo"><img src="assets/logo-full.png" alt="Rotary Blood Bank Goa logo" width="682" height="637"></div>
         <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span><br><span>President 2026–27: Rtn. Nikhil Jayant Dixit</span></div></div>
       </div>
       <div><h5>Blood Bank</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>

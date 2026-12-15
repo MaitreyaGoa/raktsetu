@@ -142,7 +142,7 @@ input[type=date].input{color-scheme:dark}
 .empty svg{width:40px;height:40px;margin:0 auto 10px;opacity:.5}
 .preview-badge{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(247,168,27,.12);border:1px solid rgba(247,168,27,.35);color:#FFD27A}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{width:36px;height:36px}
+.brand img{width:42px;height:42px;filter:drop-shadow(0 4px 10px rgba(225,29,72,.35))}
 .brand b{font-weight:800;font-size:1.22rem;letter-spacing:-.03em;line-height:1}
 .brand b span{color:var(--red2)}
 .brand small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:3px}

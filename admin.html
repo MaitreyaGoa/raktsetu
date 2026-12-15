@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09060D">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="stylesheet" href="css/rs.css">
 <style>
 .shell{display:grid;min-height:100dvh}
@@ -141,7 +141,7 @@ async function boot(){
 }
 function loginView(){
   R.innerHTML=`<div class="login"><form class="card glass hl" id="f">
-    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
+    <a class="brand" href="index.html"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
     <h1>Rotary <em>admin</em></h1><p class="muted small" style="margin-bottom:20px">Verify requests, alert donors and manage members.</p>
     ${RS.LIVE?'':`<div class="hint" style="padding:12px 14px;border-radius:14px;font-size:.82rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;margin-bottom:16px">Preview mode: use any email and the password <b>demo</b>.</div>`}
     <div style="display:grid;gap:14px">
@@ -162,12 +162,12 @@ function navHTML(cls){ return TABS.map(([k,i,l])=>`<a class="nv ${tab===k?'on':'
 function shell(){
   tab=(location.hash.slice(1)||'overview').split('/')[0]; if(!TABS.some(t=>t[0]===tab)) tab='overview';
   R.innerHTML=`<div class="shell">
-    <aside><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
+    <aside><a class="brand" href="index.html"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
       ${navHTML()}
       <div class="foot glass"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><b style="display:block">Rotary Club of Bhatagram</b><span class="muted">${esc(ADMIN.email)}</span>
       <div style="display:flex;gap:6px;margin-top:10px"><a class="btn btn-ghost btn-sm" href="app.html" target="_blank" style="flex:1">Open app</a><button class="btn btn-ghost btn-sm" id="lo" title="Sign out">${icon('logout')}</button></div></div>
     </aside>
-    <main><div class="mtop"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin</small></div></a><button class="icon-btn" id="lo2" title="Sign out">${icon('logout')}</button></div>
+    <main><div class="mtop"><a class="brand" href="index.html"><img src="assets/mark.webp" alt="" width="34" height="34"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin</small></div></a><button class="icon-btn" id="lo2" title="Sign out">${icon('logout')}</button></div>
       <nav class="mtabs">${navHTML()}</nav><div id="pg"></div></main></div>`;
   $('#lo').onclick=$('#lo2').onclick=async()=>{await RS.admin.logout();ADMIN=null;loginView();};
   render();
