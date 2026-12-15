@@ -37,7 +37,7 @@ With `firebase.apiKey` empty, everything runs on demo data saved in your own bro
 
 ## Deploy on GitHub Pages
 
-Repo **Settings → Pages → Deploy from a branch → `main` / root**. Live at `https://maitreyagoa.github.io/raktsetu/`. For a custom domain later: add a `CNAME` file containing the domain, then point DNS to GitHub Pages (4 `A` records `185.199.108–111.153`, `www` CNAME → `maitreyagoa.github.io`).
+Repo **Settings → Pages → Deploy from a branch → `main` / root**. Custom domain **rcbloodbank.com** (`CNAME` file). DNS at GoDaddy: 4 `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; `www` CNAME → `maitreyagoa.github.io`. Add `rcbloodbank.com` and `www.rcbloodbank.com` to Firebase Authorized domains when going live.
 
 ## Go live with Firebase (about 15 minutes)
 
