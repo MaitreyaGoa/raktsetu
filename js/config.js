@@ -19,7 +19,7 @@ window.RS_CONFIG = {
 
   // Admins sign in at /admin.html with these emails (Firebase Email/Password users).
   // Keep this list in sync with firestore.rules.
-  admins: ["rcbhatagram@gmail.com"],
+  admins: ["rcbhatagram@gmail.com", "maitreyahhh@gmail.com"],
 
   firebase: {
     apiKey: "AIzaSyCvFg8CyJy23oOvtyc71ttUK_Iu3E57dxA",

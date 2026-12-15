@@ -139,6 +139,11 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .welcome .btns{display:grid;gap:10px;width:100%;max-width:360px}
 .welcome .rcx{display:flex;align-items:center;gap:10px;margin-top:34px;font-size:.78rem;color:var(--mute);text-align:left}
 .welcome .rcx img{width:56px;height:56px;border-radius:50%}
+.gbtn{background:#fff;color:#1f1f1f;height:56px;font-size:1rem;box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
+.gbtn:hover{transform:translateY(-2px)}.gbtn svg{width:22px;height:22px}
+.gwho{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;margin-bottom:18px}
+.gwho img,.gwho>span{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--glass3);font-weight:800}
+.gwho b{display:block;font-size:.92rem}.gwho div span{font-size:.78rem;color:var(--mute)}
 .success{text-align:center;padding-top:10px}
 .success .okc{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#34D399,#059669);box-shadow:0 20px 50px -12px rgba(16,185,129,.7);animation:pop .7s var(--ease)}
 .success .okc svg{width:40px;height:40px;color:#03281c}
@@ -169,7 +174,7 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 <script>
 (function(){
 const {icon,esc,$,$$,fmtDate,fmtShort,ago,dueLabel,urgTag,statusTag,telLink,waLink,toast,modal,seg,groupPicker}=UI;
-const V=$('#view'); let ME=null; let lastRoute='';
+const V=$('#view'); let ME=null; let AU=null; let lastRoute='';
 const GOA=['Bicholim','Sanquelim','Mapusa','Panaji','Ponda','Margao','Vasco da Gama','Pernem','Valpoi','Curchorem','Quepem','Canacona','Sanguem','Dharbandora','Belagavi'];
 const HOSP=['Goa Medical College, Bambolim','North Goa District Hospital, Mapusa','South Goa District Hospital, Margao','Sub-District Hospital, Ponda','Hospicio Hospital, Margao','Manipal Hospital, Dona Paula','Healthway Hospital, Old Goa','Victor Hospital, Margao'];
 const first = n => String(n||'').split(' ')[0];
@@ -209,12 +214,14 @@ function reqCard(r,u){
 
 /* ---------- router ---------- */
 const routes={
-  welcome:vWelcome, login:vLogin, register:vRegister, home:vHome, live:vLive, request:vRequest, req:vReq, alerts:vAlerts, profile:vProfile, card:vCard, sent:vSent
+  welcome:vWelcome, login:vWelcome, register:vRegister, home:vHome, live:vLive, request:vRequest, req:vReq, alerts:vAlerts, profile:vProfile, card:vCard, sent:vSent
 };
 const needAuth=['home','live','request','alerts','profile','card','sent'];
 async function route(){
   const h=location.hash.replace(/^#\/?/,''); let [name,arg]=h.split('/'); name=(name||'').split('?')[0]; const r=routes[name]?name:(ME?'home':'welcome');
-  if(needAuth.includes(r)&&!ME){ sessionStorage.setItem('rs_next',h); location.hash='#/login'; return; }
+  if(needAuth.includes(r)&&!ME){ sessionStorage.setItem('rs_next',h); location.hash=AU?'#/register':'#/welcome'; return; }
+  if((r==='welcome'||r==='login')&&!ME&&AU){ location.hash='#/register'; return; }
+  if(r==='register'&&!ME&&!AU){ location.hash='#/welcome'; return; }
   if((r==='welcome'||r==='login'||r==='register')&&ME){ location.hash='#/home'; return; }
   lastRoute=h; tabbar(r); window.scrollTo(0,0);
   V.innerHTML=`<div class="view">${topbar()}<div id="body"><div class="skel" style="height:200px"></div></div></div>`;
@@ -224,41 +231,41 @@ const B=()=>$('#body');
 function goNext(){ const n=sessionStorage.getItem('rs_next'); sessionStorage.removeItem('rs_next'); location.hash='#/'+(n&&!/^(login|register|welcome)/.test(n)?n:'home'); }
 
 /* ---------- views ---------- */
+const GICON='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function googleBtn(label){ return `<button class="btn btn-block gbtn" id="gsign">${GICON}<span>${label||'Continue with Google'}</span></button>`; }
+async function doGoogle(btn){
+  const b=btn||$('#gsign'); const old=b.innerHTML; b.disabled=true; b.innerHTML=GICON+'<span>Opening Google…</span>';
+  try{ const r=await RS.googleSignIn(); AU=await RS.authUser(); ME=await RS.me();
+    if(ME){ toast('Signed in',`Welcome back, ${first(ME.name)}.`,'ok'); goNext(); }
+    else if(AU){ location.hash='#/register'; }
+    else { b.disabled=false; b.innerHTML=old; } }
+  catch(err){ toast('Could not sign in with Google',err.message,'err'); b.disabled=false; b.innerHTML=old; }
+}
 async function vWelcome(){
   B().innerHTML=`<div class="welcome"><img class="lg" src="assets/mark.webp" alt="Rotary Blood Bank Goa logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
   <p>Rotary District 3170's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
-  <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About Rotary Blood Bank Goa</a></div>
+  <div class="btns">${googleBtn()}<p class="tiny faint" style="margin-top:4px">New or returning, just continue with your Google account. First-timers fill a one-minute profile.</p><a class="btn btn-block" href="index.html" style="color:var(--mute)">About Rotary Blood Bank Goa</a></div>
   <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b><br><span class="tiny">President: Rtn. Nikhil Jayant Dixit</span></div></div></div>`;
-}
-async function vLogin(){
-  B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a><h1 class="t">Welcome <em>back.</em></h1><p class="muted" style="margin-bottom:22px">Sign in with your mobile number.</p>
-  <form class="form" id="f">
-    <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></label>
-    <label class="field"><span>Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
-    <button class="btn btn-primary btn-block" id="go">Sign in</button>
-    <p class="small muted" style="text-align:center">New here? <a href="#/register" style="color:var(--rose);font-weight:700">Create an account</a><br><span class="tiny faint">Forgot your password? Contact your Rotary admin to reset it.</span></p>
-  </form>`;
-  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;b.textContent='Signing in…';
-    try{await RS.login(f.get('mobile'),f.get('password'));ME=await RS.me();toast('Signed in',`Welcome back, ${first(ME.name)}.`,'ok');goNext();}
-    catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;b.textContent='Sign in';}};
+  $('#gsign').onclick=()=>doGoogle();
 }
 async function vRegister(){
-  const st={step:1,roles:['donor'],gender:'M',bloodGroup:'',never:false};
+  AU=AU||await RS.authUser(); if(!AU){ location.hash='#/welcome'; return; }
+  const st={step:1,roles:['donor'],gender:'M',bloodGroup:'',never:false,name:AU.name||''};
   const q=new URLSearchParams(location.hash.split('?')[1]||''); if(q.get('role')==='receiver') st.roles=['receiver'];
   const draw=()=>{
     const prog=`<div class="prog">${[1,2,3].map(i=>`<i class="${i<=st.step?'on':''}"></i>`).join('')}</div>`;
     let h='';
     if(st.step===1){
       const r=(k,i,t,s)=>`<button type="button" class="role glass ${JSON.stringify(st.roles)===JSON.stringify(k)?'on':''}" data-r='${JSON.stringify(k)}'><span class="ri">${icon(i)}</span><span><b>${t}</b><span>${s}</span></span><span class="tick">${icon('check')}</span></button>`;
-      h=`<h1 class="t">Join <em>the donor network.</em></h1><p class="muted" style="margin-bottom:20px">How would you like to take part?</p>
+      h=`<div class="gwho glass">${AU.photo?`<img src="${esc(AU.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((AU.name||'?')[0])}</span>`}<div><b>${esc(AU.name||'Signed in')}</b><span>${esc(AU.email||'')}</span></div><button type="button" class="tiny" id="swap" style="color:var(--rose);font-weight:700;margin-left:auto">Switch</button></div>
+      <h1 class="t">Join <em>the donor network.</em></h1><p class="muted" style="margin-bottom:20px">Almost done. How would you like to take part?</p>
       <div class="roles">${r(['donor'],'heart','Donor','Get an alert when your blood group can save a life.')}${r(['receiver'],'drop','Receiver','Raise blood requests for a patient or family member.')}${r(['donor','receiver'],'users','Both','Donate when you can, request when you need.')}</div>
       <button class="btn btn-primary btn-block" id="next" style="margin-top:22px">Continue ${icon('right')}</button>`;
     } else if(st.step===2){
-      h=`<h1 class="t">About <em>you.</em></h1><p class="muted" style="margin-bottom:20px">Your mobile number is your login.</p>
+      h=`<h1 class="t">About <em>you.</em></h1><p class="muted" style="margin-bottom:20px">Your mobile number is shared with a patient's family only when you offer to donate.</p>
       <form class="form" id="f2">
         <label class="field"><span>Full name <b>*</b></span><input class="input" name="name" value="${esc(st.name||'')}" autocomplete="name" required></label>
         <label class="field"><span>Mobile number <b>*</b></span><input class="input" name="mobile" value="${esc(st.mobile||'')}" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" pattern="[0-9 +]{10,14}" required></label>
-        <label class="field"><span>Create a password <b>*</b></span><input class="input" name="password" type="password" minlength="6" value="${esc(st.password||'')}" autocomplete="new-password" placeholder="At least 6 characters" required></label>
         <div class="field"><span>Gender</span><div class="seg" id="gseg"><button data-v="M">Male</button><button data-v="F">Female</button><button data-v="O">Other</button></div></div>
         <div class="row2"><label class="field"><span>Age <b>*</b></span><input class="input" name="age" type="number" min="16" max="90" inputmode="numeric" value="${esc(st.age||'')}" required></label>
         <label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns" value="${esc(st.city||'')}" placeholder="e.g. Bicholim" required></label></div>
@@ -275,11 +282,11 @@ async function vRegister(){
         <label class="check"><input type="checkbox" id="never" ${st.never?'checked':''}> I haven't donated before / don't remember</label>
         <label class="check"><input type="checkbox" required> I'm donating voluntarily. I will not ask for or accept money for blood.</label>`:''}
         <label class="check"><input type="checkbox" required> I agree that Rotary admins can see my details, and that my name and number are shared with a patient's family when I respond to a request.</label>
-        <div class="row2"><button type="button" class="btn btn-ghost" id="prev">Back</button><button class="btn btn-primary" id="go">Create account</button></div>
+        <div class="row2"><button type="button" class="btn btn-ghost" id="prev">Back</button><button class="btn btn-primary" id="go">Finish</button></div>
       </form>`;
     }
-    B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a>${prog}${h}`;
-    if(st.step===1){ $$('.role').forEach(b=>b.onclick=()=>{st.roles=JSON.parse(b.dataset.r);draw();}); $('#next').onclick=()=>{st.step=2;draw();}; }
+    B().innerHTML=`${prog}${h}`;
+    if(st.step===1){ $$('.role').forEach(b=>b.onclick=()=>{st.roles=JSON.parse(b.dataset.r);draw();}); $('#next').onclick=()=>{st.step=2;draw();}; $('#swap').onclick=async()=>{await RS.logout();AU=null;ME=null;location.hash='#/welcome';}; }
     if(st.step===2){ seg($('#gseg'),st.gender,v=>st.gender=v); $('#prev').onclick=()=>{st.step=1;draw();};
       $('#f2').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(st,Object.fromEntries(f));if(RS.digits(st.mobile).length!==10){toast('Check your mobile number','Enter a 10-digit number.','err');return;}st.step=3;draw();}; }
     if(st.step===3){ groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v); $('#prev').onclick=()=>{st.step=2;draw();};
@@ -287,9 +294,9 @@ async function vRegister(){
       $('#f3').onsubmit=async e=>{e.preventDefault(); if(!st.bloodGroup){toast('Pick your blood group','Tap one of the eight groups.','err');return;}
         st.lastDonation=st.never?'':($('[name=last]')?.value||'');
         const b=$('#go');b.disabled=true;b.textContent='Creating…';
-        try{ await RS.register({name:st.name,mobile:st.mobile,password:st.password,gender:st.gender,age:st.age,city:st.city,area:st.area,bloodGroup:st.bloodGroup,roles:st.roles,lastDonation:st.lastDonation});
+        try{ await RS.completeProfile({name:st.name,mobile:st.mobile,gender:st.gender,age:st.age,city:st.city,area:st.area,bloodGroup:st.bloodGroup,roles:st.roles,lastDonation:st.lastDonation});
           ME=await RS.me(); setLS(seenKey(),String(Date.now())); location.hash='#/card'; }
-        catch(err){toast('Could not register',err.message,'err');b.disabled=false;b.textContent='Create account';}}; }
+        catch(err){toast('Could not save your profile',err.message,'err');b.disabled=false;b.textContent='Finish';}}; }
   };
   draw();
 }
@@ -431,7 +438,8 @@ async function vProfile(){
     <div class="field"><span>Blood group</span><div class="groups" id="gp"></div></div>
     <div class="row2"><label class="field"><span>Town / city</span><input class="input" name="city" value="${esc(ME.city)}" required></label><label class="field"><span>Area</span><input class="input" name="area" value="${esc(ME.area||'')}"></label></div>
     <label class="field"><span>Last blood donation</span><input class="input" type="date" name="lastDonation" max="${new Date().toISOString().slice(0,10)}" value="${esc(ME.lastDonation||'')}"></label>
-    <div class="field"><span>Mobile (login)</span><input class="input" value="${esc(ME.mobile)}" disabled></div>
+    <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" value="${esc(ME.mobile||'')}" required></label>
+    <div class="field"><span>Signed in with Google</span><input class="input" value="${esc(ME.email||'')}" disabled></div>
     <button class="btn btn-primary btn-block" id="save">Save changes</button>
   </form>
   <div class="actions">
@@ -443,8 +451,9 @@ async function vProfile(){
   const rv=st.roles.length>1?'both':st.roles[0]; seg($('#rs'),rv,v=>st.roles=v==='both'?['donor','receiver']:[v]);
   groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v);
   $('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-    try{ME=await RS.updateMe({name:f.name.trim(),city:f.city.trim(),area:(f.area||'').trim(),lastDonation:f.lastDonation||'',roles:st.roles,bloodGroup:st.bloodGroup});toast('Profile saved','','ok');vProfile();}catch(err){toast('Could not save',err.message,'err');}};
-  $('#out').onclick=async()=>{await RS.logout();ME=null;location.hash='#/welcome';};
+    if(RS.digits(f.mobile).length!==10){toast('Check your mobile number','Enter a 10-digit number.','err');return;}
+    try{ME=await RS.updateMe({name:f.name.trim(),mobile:RS.digits(f.mobile),city:f.city.trim(),area:(f.area||'').trim(),lastDonation:f.lastDonation||'',roles:st.roles,bloodGroup:st.bloodGroup});toast('Profile saved','','ok');vProfile();}catch(err){toast('Could not save',err.message,'err');}};
+  $('#out').onclick=async()=>{await RS.logout();ME=null;AU=null;location.hash='#/welcome';};
   $('#perm').onclick=askPermission;
   if(window.PWA&&PWA.canInstall()){ $('#inst').classList.remove('hide'); $('#inst').onclick=async()=>{await PWA.install(); if(!PWA.canInstall()) $('#inst').classList.add('hide');}; }
 }
@@ -473,8 +482,8 @@ async function updateDot(feed){
 /* ---------- boot ---------- */
 window.addEventListener('hashchange',route);
 (async()=>{
-  ME=await RS.me(); await checkFeed(); await route(); UI.registerSW();
-  RS.subscribe(async()=>{ const was=ME&&ME.uid; ME=await RS.me(); if((ME&&ME.uid)!==was){ knownIds=null; route(); } await checkFeed();
+  AU=await RS.authUser(); ME=await RS.me(); await checkFeed(); await route(); UI.registerSW();
+  RS.subscribe(async()=>{ const was=(ME&&ME.uid)||'', wasA=(AU&&AU.uid)||''; AU=await RS.authUser(); ME=await RS.me(); if(((ME&&ME.uid)||'')!==was||((AU&&AU.uid)||'')!==wasA){ knownIds=null; route(); } await checkFeed();
     const r=location.hash.replace(/^#\/?/,'').split('/')[0]; if(['home','live','alerts'].includes(r)) routes[r](); });
   if(RS.LIVE) setInterval(checkFeed,60000);
 })();

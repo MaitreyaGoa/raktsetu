@@ -29,7 +29,11 @@ Donor eligibility: last donation + 90 days (men) / 120 days (women) is shown as 
 
 ## Live (since 16 Dec 2026)
 
-Firebase project **rotary-blood-bank-goa** (Firestore in asia-south1 Mumbai, Email/Password auth, rules from `firestore.rules`, authorised domains rcbloodbank.com + www). Keys are in `js/config.js`. The admin is `rcbhatagram@gmail.com`: first time, open `/admin.html` → **First time? Set up admin**, choose a password, tap the link in the verification email, then sign in. **Forgot password?** on the same screen sends a reset link. Admin access requires the email to be verified.
+Firebase project **rotary-blood-bank-goa** (Firestore in asia-south1 Mumbai, rules from `firestore.rules`, authorised domains rcbloodbank.com + www). Keys are in `js/config.js`.
+
+**Sign-in is Google only** (Email/Password is switched off in Firebase).
+- Members tap **Continue with Google**; first-timers then fill a short profile (role, name, mobile, gender, age, town, blood group). The mobile number is contact info only.
+- Admins open `/admin.html` → **Sign in with Google** with `rcbhatagram@gmail.com` (official) or `maitreyahhh@gmail.com`. To add an admin, add the email in both `js/config.js` (`admins`) and `firestore.rules` (`isAdmin`), then publish the rules in the Firebase console.
 
 ## Preview mode (no Firebase keys)
 

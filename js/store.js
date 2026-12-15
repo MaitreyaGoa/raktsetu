@@ -87,20 +87,21 @@
     return {
       mode: 'preview',
       subscribe(f) { subs.add(f); return () => subs.delete(f); },
-      async register(p) {
-        const d = db(); const m = digits(p.mobile);
-        if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
-        if (d.users.some(u => u.mobile === m)) throw new Error('This mobile number is already registered. Please sign in.');
-        const u = { uid: id(), code: newCode(), name: p.name.trim(), mobile: m, password: p.password, gender: p.gender, age: +p.age || null,
+      async googleSignIn() {
+        // Preview only: pretend Google returned an account.
+        let g = null; try { g = JSON.parse(ls.get('rs_guser')); } catch (e) {}
+        if (!g) { g = { uid: 'g' + id(), name: 'Preview Member', email: 'preview@example.com', photo: '' }; ls.set('rs_guser', JSON.stringify(g)); }
+        const u = db().users.find(x => x.uid === g.uid); if (u && u.active === false) throw new Error('This account is paused. Please contact the Rotary admin.');
+        ls.set(SKEY, g.uid); emit(); return wait(strip(u) || null);
+      },
+      async authUser() { const id_ = meUid(); if (!id_) return null; let g = null; try { g = JSON.parse(ls.get('rs_guser')); } catch (e) {} return g && g.uid === id_ ? g : { uid: id_, name: '', email: '', photo: '' }; },
+      async completeProfile(p) {
+        const d = db(); const a = await this.authUser(); if (!a) throw new Error('Please sign in with Google first.');
+        const m = digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email, photo: a.photo || '', mobile: m, gender: p.gender, age: +p.age || null,
           bloodGroup: p.bloodGroup, roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '',
           available: p.roles.includes('donor'), active: true, createdAt: now() };
-        d.users.push(u); ls.set(SKEY, u.uid); persist(); return wait(strip(u));
-      },
-      async login(mobile, password) {
-        const u = db().users.find(x => x.mobile === digits(mobile));
-        if (!u || u.password !== password) throw new Error('Mobile number or password is incorrect.');
-        if (u.active === false) throw new Error('This account is paused. Please contact the Rotary admin.');
-        ls.set(SKEY, u.uid); emit(); return wait(strip(u));
+        d.users = d.users.filter(x => x.uid !== a.uid); d.users.push(u); persist(); return wait(strip(u));
       },
       async logout() { ls.del(SKEY); emit(); },
       async me() { return strip(me()); },
@@ -128,7 +129,7 @@
       async publicStats() { const d = db(); return computeStats(d.users, d.requests); },
       async publicLive() { return clone(db().broadcasts.filter(b => b.kind === 'request' && b.active !== false).sort((a, b) => b.createdAt - a.createdAt)); },
       admin: {
-        async login(email, pw) { if (pw !== 'demo') throw new Error('Preview mode: the admin password is "demo".'); ls.set(AKEY, email || 'admin'); emit(); return { email }; },
+        async googleSignIn() { const e = (C.admins || [])[0] || 'admin'; ls.set(AKEY, e); emit(); return { email: e }; },
         async logout() { ls.del(AKEY); emit(); },
         async current() { const e = ls.get(AKEY); return e ? { email: e } : null; },
         async users() { return db().users.map(strip); },
@@ -172,6 +173,7 @@
         for (const m of ['app', 'auth', 'firestore']) await load(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}-compat.js`);
         if (!firebase.apps.length) firebase.initializeApp(C.firebase);
         const auth = firebase.auth(), db = firebase.firestore();
+        await auth.getRedirectResult().catch(() => {});
         await new Promise(r => { const u = auth.onAuthStateChanged(() => { u(); r(); }); });
         auth.onAuthStateChanged(() => { watch(); emit(); });
         watch();
@@ -192,6 +194,8 @@
     const uid = () => firebase.auth().currentUser && firebase.auth().currentUser.uid;
     const friendly = e => {
       const c = (e && e.code) || '';
+      if (c.includes('unauthorized-domain')) return new Error('This website address is not yet allowed for Google sign-in. Please contact the Rotary admin.');
+      if (c.includes('network-request-failed')) return new Error('No internet connection. Please try again.');
       if (c.includes('email-already-in-use')) return new Error('This mobile number is already registered. Please sign in.');
       if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return new Error('Mobile number / email or password is incorrect.');
       if (c.includes('weak-password')) return new Error('Password must be at least 6 characters.');
@@ -204,19 +208,27 @@
     const api = {
       mode: 'live',
       subscribe(f) { subs.add(f); fb(); return () => subs.delete(f); },
-      register: guard(async p => {
-        const { auth, db } = await fb(); const m = digits(p.mobile);
-        if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
-        const cred = await auth.createUserWithEmailAndPassword(email(m), p.password);
-        const u = { uid: cred.user.uid, code: newCode(), name: p.name.trim(), mobile: m, gender: p.gender, age: +p.age || null, bloodGroup: p.bloodGroup,
-          roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '', available: p.roles.includes('donor'), active: true, createdAt: now() };
-        await db.collection('users').doc(u.uid).set(u); return u;
-      }),
-      login: guard(async (mobile, pw) => {
-        const { auth, db } = await fb(); const c = await auth.signInWithEmailAndPassword(email(mobile), pw);
-        const s = await db.collection('users').doc(c.user.uid).get();
+      googleSignIn: guard(async () => {
+        const { auth, db } = await fb(); const prov = new firebase.auth.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+        try { await auth.signInWithPopup(prov); }
+        catch (e) {
+          const c = (e && e.code) || '';
+          if (c.includes('popup-closed') || c.includes('cancelled-popup')) return null;
+          if (c.includes('popup-blocked') || c.includes('operation-not-supported')) { await auth.signInWithRedirect(prov); return null; }
+          throw e;
+        }
+        const s = await db.collection('users').doc(auth.currentUser.uid).get();
         if (s.exists && s.data().active === false) { await auth.signOut(); throw new Error('This account is paused. Please contact the Rotary admin.'); }
-        return s.data();
+        return s.exists ? s.data() : null;
+      }),
+      async authUser() { const { auth } = await fb(); const u = auth.currentUser; return u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null; },
+      completeProfile: guard(async p => {
+        const { auth, db } = await fb(); const a = auth.currentUser; if (!a) throw new Error('Please sign in with Google first.');
+        const m = digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email || '', photo: a.photoURL || '', mobile: m, gender: p.gender, age: +p.age || null,
+          bloodGroup: p.bloodGroup, roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '',
+          available: p.roles.includes('donor'), active: true, createdAt: now() };
+        await db.collection('users').doc(u.uid).set(u); emit(); return u;
       }),
       async logout() { const { auth } = await fb(); await auth.signOut(); },
       async me() { const { db } = await fb(); if (!uid()) return null; const s = await db.collection('users').doc(uid()).get(); const d = s.exists ? s.data() : null; return d && d.active !== false ? d : null; },
@@ -241,18 +253,14 @@
       async publicStats() { const { db } = await fb(); try { const s = await db.collection('meta').doc('stats').get(); return s.exists ? s.data() : computeStats([], []); } catch (e) { return computeStats([], []); } },
       async publicLive() { const { db } = await fb(); try { return docs(await db.collection('broadcasts').where('active', '==', true).limit(30).get()).filter(b => b.kind === 'request').sort((a, b) => b.createdAt - a.createdAt); } catch (e) { return []; } },
       admin: {
-        login: guard(async (em, pw) => {
-          const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.');
-          const c = await auth.signInWithEmailAndPassword(em.trim(), pw);
-          if (!c.user.emailVerified) { await c.user.sendEmailVerification().catch(() => {}); await auth.signOut(); throw new Error('Please verify this email first. We have sent a verification link to ' + em + ' (check spam too), then sign in again.'); }
-          await c.user.getIdToken(true); return { email: em };
+        googleSignIn: guard(async () => {
+          const { auth } = await fb(); const prov = new firebase.auth.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+          try { await auth.signInWithPopup(prov); }
+          catch (e) { const c = (e && e.code) || ''; if (c.includes('popup-closed') || c.includes('cancelled-popup')) return null; if (c.includes('popup-blocked')) { await auth.signInWithRedirect(prov); return null; } throw e; }
+          const u = auth.currentUser;
+          if (!isAdminEmail(u.email) || !u.emailVerified) { const em = u.email; await auth.signOut(); throw new Error(em + ' is not a Rotary Blood Bank Goa admin. Sign in with ' + (C.admins || [])[0] + '.'); }
+          return { email: u.email };
         }),
-        setup: guard(async (em, pw) => {
-          const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.');
-          const c = await auth.createUserWithEmailAndPassword(em.trim(), pw);
-          await c.user.sendEmailVerification(); await auth.signOut(); return true;
-        }),
-        resetPassword: guard(async em => { const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.'); await auth.sendPasswordResetEmail(em.trim()); return true; }),
         async logout() { const { auth } = await fb(); await auth.signOut(); },
         async current() { const { auth } = await fb(); const u = auth.currentUser; return u && u.emailVerified && isAdminEmail(u.email) ? { email: u.email } : null; },
         async users() { const { db } = await fb(); return docs(await db.collection('users').get()).map(u => ({ ...u, uid: u.uid || u.id })); },
