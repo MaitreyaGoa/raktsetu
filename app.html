@@ -7,7 +7,10 @@
 <meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blood Bank Goa">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -162,6 +165,7 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 <script src="js/config.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/pwa.js"></script>
 <script>
 (function(){
 const {icon,esc,$,$$,fmtDate,fmtShort,ago,dueLabel,urgTag,statusTag,telLink,waLink,toast,modal,seg,groupPicker}=UI;
@@ -180,8 +184,8 @@ function topbar(){
   <div class="r">${UI.previewBadge()}${ME?`<a class="avatar" href="#/profile" aria-label="Profile">${esc(first(ME.name)[0]||'R')}</a>`:''}</div></div>`;
 }
 function tabbar(route){
-  const tb=$('#tabbar'); if(!ME){tb.classList.add('hide');return;}
-  tb.classList.remove('hide');
+  const tb=$('#tabbar'); if(!ME){tb.classList.add('hide');document.body.classList.remove('has-tabbar');return;}
+  tb.classList.remove('hide');document.body.classList.add('has-tabbar');
   const t=(h,i,l)=>`<a href="#/${h}" class="${route===h?'on':''}">${icon(i)}<span>${l}</span>${h==='alerts'?'<span class="dot hide" id="adot"></span>':''}</a>`;
   tb.innerHTML=t('home','home','Home')+t('live','drop','Requests')+`<a href="#/request" class="fab" aria-label="Request blood">${icon('plus')}</a>`+t('alerts','bell','Alerts')+t('profile','user','Profile');
   updateDot();
@@ -294,9 +298,9 @@ async function vRegister(){
 async function vCard(){
   B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">You're in, <em>${esc(first(ME.name))}.</em></h1><p class="muted" style="margin-bottom:22px">This is your Rotary Blood Bank Goa member card. Your ID is <b style="color:var(--ink)">${esc(ME.code)}</b>.</p></div>
   ${memberCard(ME)}
-  <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button><a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a></div>
-  <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card. Add Rotary Blood Bank Goa to your home screen from your browser menu.</p>`;
-  $('#alerts').onclick=askPermission;
+  <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button>${window.PWA&&PWA.canInstall()?`<button class="btn btn-ghost btn-block" id="instc">${icon('download')}Install the app</button>`:''}<a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a></div>
+  <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card, and install the app so alerts reach your home screen.</p>`;
+  $('#alerts').onclick=askPermission; $('#instc')?.addEventListener('click',()=>PWA.install());
 }
 async function vHome(){
   ME=await RS.me(); if(!ME){location.hash='#/login';return;}
@@ -444,7 +448,7 @@ async function vProfile(){
     try{ME=await RS.updateMe({name:f.name.trim(),city:f.city.trim(),area:(f.area||'').trim(),lastDonation:f.lastDonation||'',roles:st.roles,bloodGroup:st.bloodGroup});toast('Profile saved','','ok');vProfile();}catch(err){toast('Could not save',err.message,'err');}};
   $('#out').onclick=async()=>{await RS.logout();ME=null;location.hash='#/welcome';};
   $('#perm').onclick=askPermission;
-  if(window._bip){ $('#inst').classList.remove('hide'); $('#inst').onclick=async()=>{window._bip.prompt();window._bip=null;$('#inst').classList.add('hide');}; }
+  if(window.PWA&&PWA.canInstall()){ $('#inst').classList.remove('hide'); $('#inst').onclick=async()=>{await PWA.install(); if(!PWA.canInstall()) $('#inst').classList.add('hide');}; }
 }
 
 /* ---------- notifications ---------- */
@@ -465,11 +469,10 @@ async function checkFeed(){
 }
 async function updateDot(feed){
   const d=$('#adot'); if(!d||!ME) return; try{ feed=feed||await RS.feed(); }catch(e){return;}
-  const n=feed.filter(b=>b.createdAt>+getLS(seenKey(),0)).length; d.textContent=n; d.classList.toggle('hide',!n);
+  const n=feed.filter(b=>b.createdAt>+getLS(seenKey(),0)).length; d.textContent=n; d.classList.toggle('hide',!n); window.PWA&&PWA.badge(n);
 }
 
 /* ---------- boot ---------- */
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e;});
 window.addEventListener('hashchange',route);
 (async()=>{
   ME=await RS.me(); await checkFeed(); await route(); UI.registerSW();

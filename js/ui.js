@@ -103,7 +103,7 @@
       return true;
     } catch (e) { return false; }
   }
-  function registerSW() { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); }
+  function registerSW() { /* handled by js/pwa.js */ }
   function previewBadge() { return RS.LIVE ? '' : `<span class="preview-badge" title="Demo data saved only in this browser">${icon('sparkle')}<span>Preview mode</span></span>`; }
 
   window.UI = { icon, esc, $, $$, fmtDate, fmtShort, ago, dueLabel, urgTag, statusTag, statusLabel, telLink, waLink, toast, modal, ask, seg, groupPicker, countUp, reveal, sysNotify, registerSW, previewBadge };

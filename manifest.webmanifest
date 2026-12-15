@@ -1,15 +1,35 @@
 {
+  "id": "/app.html",
   "name": "Rotary Blood Bank Goa",
   "short_name": "Blood Bank Goa",
-  "description": "Connects voluntary blood donors with patients who need blood across Rotary District 3170.",
-  "start_url": "app.html#/home",
+  "description": "Rotary District 3170's blood donor network. Register as a donor or receiver, request blood, and get alerts when your blood group is needed.",
+  "start_url": "./app.html?source=pwa#/home",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#09060D",
   "theme_color": "#09060D",
-  "orientation": "portrait",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["health", "medical", "social", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "assets/icon-any-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-any-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/badge-96.png", "sizes": "96x96", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "shortcuts": [
+    { "name": "Request blood", "short_name": "Request", "url": "./app.html?source=shortcut#/request", "icons": [{ "src": "assets/icon-maskable-192.png", "sizes": "192x192" }] },
+    { "name": "Open requests", "short_name": "Requests", "url": "./app.html?source=shortcut#/live", "icons": [{ "src": "assets/icon-maskable-192.png", "sizes": "192x192" }] },
+    { "name": "My alerts", "short_name": "Alerts", "url": "./app.html?source=shortcut#/alerts", "icons": [{ "src": "assets/icon-maskable-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "assets/screens/home.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Member home with blood group card" },
+    { "src": "assets/screens/request.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Request blood in under a minute" },
+    { "src": "assets/screens/alerts.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Alerts when your blood group is needed" },
+    { "src": "assets/screens/wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Rotary Blood Bank Goa" }
   ]
 }

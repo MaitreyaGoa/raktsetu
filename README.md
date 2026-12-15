@@ -54,6 +54,13 @@ Use a **separate Firebase project** (not the club website's), because Firestore 
 
 **Password reset:** Firebase console → Authentication → find `<mobile>@members.raktsetu.app` → Reset password / delete and ask the member to re-register.
 
+## Progressive Web App (installable)
+
+- `manifest.webmanifest`: name *Rotary Blood Bank Goa*, home-screen label *Blood Bank Goa*, any + maskable icons, monochrome badge, shortcuts (Request blood, Open requests, My alerts) and store screenshots (`assets/screens/`).
+- `sw.js`: precaches the app shell, network-first pages (always fresh), offline page (`offline.html`), standard Web Push handler (ready for Firebase Cloud Messaging), opens the right screen when a notification is tapped. Bump `VERSION` when you change files so phones get the update; the app shows an "Update ready" toast.
+- `js/pwa.js`: registers the service worker, shows the **Install the app** banner (Android/desktop prompt; iPhone gets Share → Add to Home Screen steps), sets the unread count as the app-icon badge.
+- **Play Store later:** open pwabuilder.com, enter `https://rcbloodbank.com/app.html`, choose *Android → Generate* (Trusted Web Activity). Upload the `.aab` to Google Play Console (one-time $25 developer fee) and put the generated `assetlinks.json` in `/.well-known/` of this repo.
+
 ## Notifications: today vs PWA phase
 
 - **Today:** alerts appear in the app's Alerts tab with a red badge, an in-app pop-up, and a phone notification while RaktSetu is open (after the member taps *Allow*).

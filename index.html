@@ -7,6 +7,11 @@
 <meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="description" content="Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood across Rotary District 3170. An initiative of Rotary Club of Bhatagram.">
 <meta name="theme-color" content="#09060D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blood Bank Goa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -431,7 +436,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="cta reveal">
         <h2>One donation can help save <em class="grad-text">up to three lives.</em></h2>
         <p>Join the Rotary Blood Bank Goa donor network today. It takes two minutes, and you'll only hear from us when someone needs your blood group.</p>
-        <div class="ctas"><a class="btn btn-primary" href="app.html#/register">Register now</a><a class="btn btn-ghost" href="app.html#/login">I already have an account</a></div>
+        <div class="ctas"><a class="btn btn-primary" href="app.html#/register">Register now</a><a class="btn btn-ghost" href="app.html#/login">I already have an account</a><button class="btn btn-gold hide" id="instL">__DOWNLOAD__ Install the app</button></div>
       </div>
     </div>
   </section>
@@ -455,11 +460,12 @@ footer ul a:hover{color:var(--ink)}
 <script src="js/config.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/pwa.js"></script>
 <script>
 (function(){
   const {icon,esc,$,$$,countUp,reveal,dueLabel,urgTag,fmtShort}=UI;
   // inline icons
-  document.body.innerHTML=document.body.innerHTML.replace(/__([A-Z]+)__/g,(m,n)=>icon({HEART:'heart',DROP:'drop',SHIELD:'shield',CHECK:'check',USERS:'users',PULSE:'pulse',ZAP:'zap',BELL:'bell',RIGHT:'right',CAL:'cal'}[n]||'x'));
+  document.body.innerHTML=document.body.innerHTML.replace(/__([A-Z]+)__/g,(m,n)=>icon({HEART:'heart',DROP:'drop',SHIELD:'shield',CHECK:'check',USERS:'users',PULSE:'pulse',ZAP:'zap',BELL:'bell',RIGHT:'right',CAL:'cal',DOWNLOAD:'download'}[n]||'x'));
   $('#yr').textContent=new Date().getFullYear();
   $('#pv').innerHTML=UI.previewBadge();
   const d=new Date(); $('#lockT').textContent=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?[ap]m/i,'');
@@ -500,6 +506,7 @@ footer ul a:hover{color:var(--ink)}
     }catch(e){ $('#liveGrid').innerHTML=''; }
   }
   load(); RS.subscribe && RS.subscribe(load);
+  const il=$('#instL'); const upd=()=>il.classList.toggle('hide',!(window.PWA&&PWA.canInstall())); upd(); window.PWA&&PWA.onChange(upd); il.onclick=()=>PWA.install(); setTimeout(upd,3000);
   reveal(); UI.registerSW();
 })();
 </script>
