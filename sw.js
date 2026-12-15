@@ -2,7 +2,7 @@
    - precaches the app shell so it opens instantly and works offline
    - network-first for pages (always fresh), stale-while-revalidate for assets
    - shows push notifications (ready for Firebase Cloud Messaging) and opens the right screen on tap */
-const VERSION = 'rbbg-v7';
+const VERSION = 'rbbg-v8';
 const SHELL = ['./', 'index.html', 'app.html', 'admin.html', 'offline.html', 'manifest.webmanifest',
   'css/rs.css', 'js/config.js', 'js/store.js', 'js/ui.js', 'js/pwa.js',
   'assets/mark.webp', 'assets/mark.png', 'assets/logo-full.png', 'assets/icon-any-192.png', 'assets/icon-maskable-192.png', 'assets/badge-96.png',
@@ -22,14 +22,13 @@ self.addEventListener('fetch', e => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;   // Firebase / CDN go straight to network
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })
       .catch(async () => (await caches.match(req, { ignoreSearch: true })) || caches.match('offline.html')));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  // Always try the network first so phones get updates immediately; use the cache only when offline.
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return r; })
+    .catch(() => caches.match(req, { ignoreSearch: true })));
 });
 
 /* Push (FCM web push or any standard push): { title, body, url, tag } */
