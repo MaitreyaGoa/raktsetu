@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RaktSetu · Rotary's blood donor network</title>
-<meta name="claude:search" content="RaktSetu is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
-<meta name="description" content="RaktSetu connects voluntary blood donors with patients who need blood across Rotary District 3170. An initiative of Rotary Club of Bhatagram.">
+<title>Rotary Blood Bank Goa · Blood donor network</title>
+<meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="description" content="Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood across Rotary District 3170. An initiative of Rotary Club of Bhatagram.">
 <meta name="theme-color" content="#09060D">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="RaktSetu · Be the bridge between a donor and a life">
+<meta property="og:title" content="Rotary Blood Bank Goa · Be the bridge between a donor and a life">
 <meta property="og:description" content="Rotary District 3170's blood donor network. Register once, get alerted when your blood group is needed nearby.">
 <meta property="og:image" content="assets/icon-512.png">
 <link rel="stylesheet" href="css/rs.css">
@@ -27,6 +27,7 @@ section{padding:84px 0}
 .nav .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 10px 9px 16px;border-radius:999px}
 .navrc{display:flex;align-items:center;padding-left:12px;margin-left:4px;border-left:1px solid var(--line2)}
 .navrc img{width:40px;height:40px;border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+@media(max-width:520px){.navrc{display:none}.nav .brand b{font-size:1.02rem}.nav .brand small{font-size:.56rem}}
 .nav ul{display:none;list-style:none;gap:4px}
 .nav ul a{display:block;padding:9px 14px;border-radius:99px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--mute);transition:.2s}
 .nav ul a:hover{color:var(--ink);background:var(--glass2)}
@@ -51,7 +52,7 @@ section{padding:84px 0}
 
 /* phone mock */
 .stage{position:relative;display:grid;place-items:center;min-height:560px}
-.halo{position:absolute;width:440px;height:440px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,77,109,.0),rgba(255,77,109,.55),rgba(247,168,27,.35),rgba(79,139,255,.3),rgba(255,77,109,0));filter:blur(50px);opacity:.75;animation:spin 18s linear infinite}
+.halo{position:absolute;width:min(440px,88vw);height:min(440px,88vw);border-radius:50%;background:conic-gradient(from 0deg,rgba(255,77,109,.0),rgba(255,77,109,.55),rgba(247,168,27,.35),rgba(79,139,255,.3),rgba(255,77,109,0));filter:blur(50px);opacity:.75;animation:spin 18s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .phone{position:relative;width:282px;height:572px;border-radius:48px;padding:11px;background:linear-gradient(160deg,#3a2733,#120a10);box-shadow:0 50px 100px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12) inset,0 0 0 2px #05030a;transform:rotate(-3deg)}
 .screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:radial-gradient(130% 80% at 30% 0%,#5a0f2b 0%,#1b0a16 55%,#0b060c 100%);padding:46px 14px 14px}
@@ -221,9 +222,9 @@ footer ul a:hover{color:var(--ink)}
 <header class="nav">
   <div class="wrap">
     <div class="bar glass">
-      <a class="brand" href="#top" aria-label="RaktSetu home">
+      <a class="brand" href="#top" aria-label="Rotary Blood Bank Goa home">
         <img src="assets/logo.svg" alt="" width="36" height="36">
-        <div><b>Rakt<span>Setu</span></b><small>Rotary District 3170</small></div>
+        <div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div>
         <span class="navrc"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="40" height="40"></span>
       </a>
       <ul>
@@ -244,7 +245,7 @@ footer ul a:hover{color:var(--ink)}
       <div>
         <span class="eyebrow reveal">Rotary blood donor network</span>
         <h1 class="reveal">Be the bridge between a donor and <em class="grad-text">a life.</em></h1>
-        <p class="lead reveal">RaktSetu connects voluntary blood donors with patients who need blood, across Rotary District 3170. Register once, and you'll be alerted when your blood group is needed nearby.</p>
+        <p class="lead reveal">Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood, across Rotary District 3170. Register once, and you'll be alerted when your blood group is needed nearby.</p>
         <div class="ctas reveal">
           <a class="btn btn-primary" href="app.html#/register">__HEART__ Become a donor</a>
           <a class="btn btn-ghost" href="app.html#/request">__DROP__ Request blood</a>
@@ -256,20 +257,20 @@ footer ul a:hover{color:var(--ink)}
         </div>
       </div>
 
-      <div class="stage reveal" aria-label="Preview of a RaktSetu alert on a phone">
+      <div class="stage reveal" aria-label="Preview of a Rotary Blood Bank Goa alert on a phone">
         <div class="halo"></div>
         <div class="phone">
           <div class="screen">
             <div class="lock-t" id="lockT">9:41</div>
             <div class="lock-d" id="lockD">Tuesday, 15 December</div>
             <div class="notif n1">
-              <div class="h"><img src="assets/icon-192.png" alt="">RAKTSETU<span>now</span></div>
+              <div class="h"><img src="assets/icon-192.png" alt="">ROTARY BLOOD BANK<span>now</span></div>
               <b>O− blood needed · GMC Bambolim</b>
               <p>2 units by tomorrow. Your blood group can help. Tap if you can donate.</p>
               <div class="acts"><i class="p">I can donate</i><i>View</i></div>
             </div>
             <div class="notif n2">
-              <div class="h"><img src="assets/icon-192.png" alt="">RAKTSETU<span>2d ago</span></div>
+              <div class="h"><img src="assets/icon-192.png" alt="">ROTARY BLOOD BANK<span>2d ago</span></div>
               <b>Blood donation camp · Sunday 9 AM</b>
               <p>Rotary Club of Bhatagram, Bicholim.</p>
             </div>
@@ -302,9 +303,9 @@ footer ul a:hover{color:var(--ink)}
       <div class="bento">
         <article class="tile glass hl b-a reveal">
           <h3>One registration. A member card for life.</h3>
-          <p>Sign up as a donor, a receiver or both. You get a RaktSetu ID instantly, and your blood group stays on file for when it's needed.</p>
+          <p>Sign up as a donor, a receiver or both. You get a member ID instantly, and your blood group stays on file for when it's needed.</p>
           <div class="idcard" aria-hidden="true">
-            <div class="top"><div class="brand"><b>RaktSetu</b></div><img src="assets/logo.svg" alt=""></div>
+            <div class="top"><div class="brand"><b>Rotary Blood Bank</b></div><img src="assets/logo.svg" alt=""></div>
             <div class="chipx"></div>
             <div class="who"><b>Your Name</b><span>RS-7KQ2MX</span></div>
             <div class="grp">B+</div>
@@ -331,7 +332,7 @@ footer ul a:hover{color:var(--ink)}
         <article class="tile glass hl b-e reveal">
           <div class="tic" style="color:var(--gold)">__CAL__</div>
           <h3>Know when you can give again</h3>
-          <p>Log your last donation and RaktSetu counts down to your next eligible date: 90 days for men, 120 for women.</p>
+          <p>Log your last donation and Rotary Blood Bank Goa counts down to your next eligible date: 90 days for men, 120 for women.</p>
           <div class="ring-wrap"><div class="ring" style="--p:72"><b>25<small>days left</small></b></div><p class="small muted">You'll show as <b style="color:var(--ink)">available</b> again automatically.</p></div>
         </article>
       </div>
@@ -345,7 +346,7 @@ footer ul a:hover{color:var(--ink)}
         <h2>From request to <em>donation</em>, in four steps.</h2>
       </div>
       <div class="steps">
-        <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Mobile number, blood group and town. Your RaktSetu ID is created instantly.</p></div>
+        <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Mobile number, blood group and town. Your member ID is created instantly.</p></div>
         <div class="step glass reveal"><div class="num">02</div><h4>Raise a request</h4><p>Patient, blood group, component, units, hospital and the last date. Takes about a minute.</p></div>
         <div class="step glass reveal"><div class="num">03</div><h4>Rotary verifies</h4><p>An admin checks the request with the family or hospital, then approves it and chooses who to alert.</p></div>
         <div class="step glass reveal"><div class="num">04</div><h4>Donors respond</h4><p>Matching donors get an alert. Those who tap "I can donate" are shared with the family to coordinate.</p></div>
@@ -389,7 +390,7 @@ footer ul a:hover{color:var(--ink)}
     <div class="wrap">
       <div class="band glass reveal">
         <div class="ic">__HEART__</div>
-        <div><b>Voluntary and free, always.</b><p>Blood donation in India is voluntary and unpaid. Never pay or accept money for blood. RaktSetu only connects people; every donation happens at a licensed blood bank.</p></div>
+        <div><b>Voluntary and free, always.</b><p>Blood donation in India is voluntary and unpaid. Never pay or accept money for blood. Rotary Blood Bank Goa connects donors and families; every donation happens at a licensed blood bank.</p></div>
       </div>
     </div>
   </section>
@@ -401,7 +402,7 @@ footer ul a:hover{color:var(--ink)}
         <div>
           <span class="eyebrow">An initiative of</span>
           <h2>Rotary Club of <em>Bhatagram.</em></h2>
-          <p>RaktSetu is a service project of Rotary Club of Bhatagram, Bicholim, built so that no family in our district has to search alone for blood. Rotarians verify every request and keep the donor network running.</p>
+          <p>Rotary Blood Bank Goa is a service project of Rotary Club of Bhatagram, Bicholim, built so that no family in our district has to search alone for blood. Rotarians verify every request and keep the donor network running.</p>
           <div class="club"><img src="assets/rc-bhatagram-512.webp" alt="Rotary Club of Bhatagram logo" width="76" height="76"><div><b>Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
           <p class="pres">Led by club President <b>Rtn. Nikhil Jayant Dixit</b> and the Board of Directors 2026–27.</p>
           <a class="btn btn-ghost btn-sm" href="https://www.rcbhatagram.com" target="_blank" rel="noopener" style="margin-top:16px">Know more at rcbhatagram.com __RIGHT__</a>
@@ -418,7 +419,7 @@ footer ul a:hover{color:var(--ink)}
         <details class="glass reveal"><summary>How often can I donate?</summary><p>Whole blood: every 90 days for men and every 120 days for women. Add your last donation date in the app and it will tell you when you're eligible again.</p></details>
         <details class="glass reveal"><summary>Is my phone number public?</summary><p>No. Your number is shared only with the patient's family, and only when you tap "I can donate" on a request. Rotary admins can see members to verify and coordinate.</p></details>
         <details class="glass reveal"><summary>What's the difference between donor and receiver?</summary><p>Donors get alerts when their blood group is needed. Receivers can raise requests for a patient. You can choose both, and anyone registered can request blood.</p></details>
-        <details class="glass reveal"><summary>Is it only for Goa?</summary><p>RaktSetu is built for all of Rotary District 3170. It starts with Rotary Club of Bhatagram in Bicholim, and other clubs in the district can join.</p></details>
+        <details class="glass reveal"><summary>Is it only for Goa?</summary><p>Rotary Blood Bank Goa is built for all of Rotary District 3170. It starts with Rotary Club of Bhatagram in Bicholim, and other clubs in the district can join.</p></details>
       </div>
     </div>
   </section>
@@ -427,7 +428,7 @@ footer ul a:hover{color:var(--ink)}
     <div class="wrap">
       <div class="cta reveal">
         <h2>One donation can help save <em class="grad-text">up to three lives.</em></h2>
-        <p>Join the RaktSetu donor network today. It takes two minutes, and you'll only hear from us when someone needs your blood group.</p>
+        <p>Join the Rotary Blood Bank Goa donor network today. It takes two minutes, and you'll only hear from us when someone needs your blood group.</p>
         <div class="ctas"><a class="btn btn-primary" href="app.html#/register">Register now</a><a class="btn btn-ghost" href="app.html#/login">I already have an account</a></div>
       </div>
     </div>
@@ -438,13 +439,13 @@ footer ul a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Rotary's blood donor network</small></div></a>
+        <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
         <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span><br><span>President 2026–27: Rtn. Nikhil Jayant Dixit</span></div></div>
       </div>
-      <div><h5>RaktSetu</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
+      <div><h5>Blood Bank</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
       <div><h5>Contact</h5><ul id="contact"></ul></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> Rotary Club of Bhatagram. RaktSetu connects voluntary donors; it is not a blood bank.</span><span id="pv"></span></div>
+    <div class="legal"><span>© <span id="yr"></span> Rotary Club of Bhatagram. Rotary Blood Bank Goa connects voluntary donors with patients; every donation happens at a licensed blood bank.</span><span id="pv"></span></div>
   </div>
 </footer>
 

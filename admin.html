@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RaktSetu admin</title>
-<meta name="claude:search" content="RaktSetu is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<title>Rotary Blood Bank Goa · Admin</title>
+<meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09060D">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -141,14 +141,14 @@ async function boot(){
 }
 function loginView(){
   R.innerHTML=`<div class="login"><form class="card glass hl" id="f">
-    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Admin console</small></div></a>
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
     <h1>Rotary <em>admin</em></h1><p class="muted small" style="margin-bottom:20px">Verify requests, alert donors and manage members.</p>
     ${RS.LIVE?'':`<div class="hint" style="padding:12px 14px;border-radius:14px;font-size:.82rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;margin-bottom:16px">Preview mode: use any email and the password <b>demo</b>.</div>`}
     <div style="display:grid;gap:14px">
       <label class="field"><span>Email</span><input class="input" name="email" type="email" value="${esc((RS.cfg.admins||[])[0]||'')}" required></label>
       <label class="field"><span>Password</span><input class="input" name="pw" type="password" required></label>
       <button class="btn btn-primary btn-block" id="go">Sign in</button>
-      <a class="small muted" href="index.html" style="text-align:center">← Back to RaktSetu</a>
+      <a class="small muted" href="index.html" style="text-align:center">← Back to Rotary Blood Bank Goa</a>
     </div></form></div>`;
   $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;
     try{await RS.admin.login(f.get('email'),f.get('pw'));boot();}catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;}};
@@ -162,12 +162,12 @@ function navHTML(cls){ return TABS.map(([k,i,l])=>`<a class="nv ${tab===k?'on':'
 function shell(){
   tab=(location.hash.slice(1)||'overview').split('/')[0]; if(!TABS.some(t=>t[0]===tab)) tab='overview';
   R.innerHTML=`<div class="shell">
-    <aside><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Admin console</small></div></a>
+    <aside><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
       ${navHTML()}
       <div class="foot glass"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><b style="display:block">Rotary Club of Bhatagram</b><span class="muted">${esc(ADMIN.email)}</span>
       <div style="display:flex;gap:6px;margin-top:10px"><a class="btn btn-ghost btn-sm" href="app.html" target="_blank" style="flex:1">Open app</a><button class="btn btn-ghost btn-sm" id="lo" title="Sign out">${icon('logout')}</button></div></div>
     </aside>
-    <main><div class="mtop"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><div><b>Rakt<span>Setu</span></b><small>Admin</small></div></a><button class="icon-btn" id="lo2" title="Sign out">${icon('logout')}</button></div>
+    <main><div class="mtop"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin</small></div></a><button class="icon-btn" id="lo2" title="Sign out">${icon('logout')}</button></div>
       <nav class="mtabs">${navHTML()}</nav><div id="pg"></div></main></div>`;
   $('#lo').onclick=$('#lo2').onclick=async()=>{await RS.admin.logout();ADMIN=null;loginView();};
   render();
@@ -218,7 +218,7 @@ async function drawReqs(){
     ${r.status==='approved'?`<div class="resp-list" data-resp="${esc(r.id)}"></div>`:''}
     <div class="btns">${r.status==='pending'?`<button class="btn btn-primary btn-sm" data-a="approve">${icon('check')}Approve &amp; notify</button><button class="btn btn-ghost btn-sm" data-a="reject">${icon('x')}Reject</button>`:''}
       ${r.status==='approved'?`<button class="btn btn-ok btn-sm" data-a="fulfilled">${icon('check')}Mark fulfilled</button><button class="btn btn-ghost btn-sm" data-a="renotify">${icon('bell')}Notify more donors</button><button class="btn btn-ghost btn-sm" data-a="closed">Close</button>`:''}
-      <a class="btn btn-ghost btn-sm" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost btn-sm" href="${waLink(r.contactPhone,'Hello from RaktSetu (Rotary). We are verifying your blood request for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>
+      <a class="btn btn-ghost btn-sm" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost btn-sm" href="${waLink(r.contactPhone,'Hello from Rotary Blood Bank Goa (Rotary). We are verifying your blood request for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>
   </article>`).join('');
   $$('[data-a]',el).forEach(b=>b.onclick=()=>{const id=b.closest('[data-id]').dataset.id;const r=D.requests.find(x=>x.id===id);const a=b.dataset.a;
     if(a==='approve'||a==='renotify') notifyModal(r,a==='renotify'); else if(a==='reject') rejectModal(r); else setStatus(r,a);});
@@ -251,7 +251,7 @@ function notifyModal(r,again){
     <details><summary class="small" style="cursor:pointer;font-weight:700;color:var(--rose)">Hand-pick donors (${cands.length} matching)</summary>
       <div class="pick">${cands.map(u=>{const el=RS.nextEligible(u);const ok=!el||el<=Date.now();return `<label><input type="checkbox" value="${esc(u.uid)}"><span><b>${esc(u.name)}</b> · ${esc(u.bloodGroup)} · ${esc(u.city)}</span><span class="tiny ${ok?'':'faint'}" style="flex:none">${u.available===false?'paused':ok?'eligible':'rests till '+fmtShort(el)}</span></label>`;}).join('')||'<p class="small muted">No matching donors registered yet.</p>'}</div></details>
     <label class="field" style="margin-top:14px"><span>Alert title</span><input class="input" id="tt" value="${esc(`${r.bloodGroup} ${r.component||'blood'} needed · ${r.hospital}`)}"></label>
-    <label class="field" style="margin-top:10px"><span>Message</span><textarea class="input" id="bd">${esc(`${r.units} unit(s) needed by ${fmtShort(r.neededBy)} at ${where}. Open RaktSetu and tap "I can donate" if you can help.`)}</textarea></label>
+    <label class="field" style="margin-top:10px"><span>Message</span><textarea class="input" id="bd">${esc(`${r.units} unit(s) needed by ${fmtShort(r.neededBy)} at ${where}. Open Rotary Blood Bank Goa and tap "I can donate" if you can help.`)}</textarea></label>
     <div class="mfoot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="send">${icon('send')}<span id="sl"></span></button></div>`,(m,close)=>{
       const upd=()=>{ $$('[data-c]',m).forEach(c=>c.textContent=users.filter(u=>RS.relevant({audience:c.dataset.c,groups,city:st.cityOnly?r.city:'',uids:[]},u)).length);
         const n=total(); $('#sl',m).textContent=(again?'Notify ':'Approve & notify ')+n+(n===1?' person':' people'); };
@@ -297,7 +297,7 @@ function drawMembers(){
 function exportCSV(){
   const cols=['code','name','mobile','bloodGroup','roles','gender','age','city','area','lastDonation','available','active','createdAt'];
   const rows=[cols.join(',')].concat(filtered().map(u=>cols.map(c=>{let v=u[c];if(c==='roles')v=(v||[]).join('+');if(c==='createdAt')v=new Date(v).toISOString().slice(0,10);return `"${String(v??'').replace(/"/g,'""')}"`;}).join(',')));
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'})); a.download='raktsetu-members-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'})); a.download='rotary-blood-bank-goa-members-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 }
 
 /* ---------- broadcasts ---------- */
@@ -322,7 +322,7 @@ function announceModal(){
       await RS.admin.announce({title:t,body:b,audience:$('#a',m).value,city:$('#c',m).value.trim()});close();await reload();render();toast('Announcement sent','Members will see it in their alerts.','ok');};});
 }
 
-RS.subscribe(async()=>{ if(!ADMIN) return; const before=pendingN(); await reload(); if(pendingN()>before){ toast('New blood request','A request is waiting for verification.'); UI.sysNotify('New RaktSetu request','A blood request is waiting for verification.'); }
+RS.subscribe(async()=>{ if(!ADMIN) return; const before=pendingN(); await reload(); if(pendingN()>before){ toast('New blood request','A request is waiting for verification.'); UI.sysNotify('New Rotary Blood Bank Goa request','A blood request is waiting for verification.'); }
   $$('.nv[data-t=requests]').forEach(a=>{const c=a.querySelector('.ct');const n=pendingN(); if(n){ if(c) c.textContent=n; else a.insertAdjacentHTML('beforeend',`<span class="ct">${n}</span>`);} else c&&c.remove();});
   if(!document.querySelector('.modal-wrap')) render(); });
 if(RS.LIVE) setInterval(async()=>{ if(ADMIN){ const before=pendingN(); await reload(); if(pendingN()>before){toast('New blood request','A request is waiting for verification.');} if(!document.querySelector('.modal-wrap')) render(); } },45000);

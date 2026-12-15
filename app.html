@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RaktSetu app</title>
-<meta name="claude:search" content="RaktSetu is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<title>Rotary Blood Bank Goa · App</title>
+<meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +16,7 @@
 .col{width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 130px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
 .top .r{display:flex;gap:8px;align-items:center}
-@media(max-width:440px){.top .preview-badge span{display:none}.top .brand small{display:none}}
+@media(max-width:440px){.top .preview-badge span{display:none}.top .brand b{font-size:1.04rem}}
 .avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:linear-gradient(145deg,#FF5A72,#9F1239);text-decoration:none}
 .view{animation:vin .45s var(--ease)}
 @keyframes vin{from{opacity:0;transform:translateY(12px)}}
@@ -176,7 +176,7 @@ const greet = () => { const h=new Date().getHours(); return h<12?'Good morning':
 
 /* ---------- shell ---------- */
 function topbar(){
-  return `<div class="top"><a class="brand" href="#/home"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Rotary District 3170</small></div></a>
+  return `<div class="top"><a class="brand" href="#/home"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
   <div class="r">${UI.previewBadge()}${ME?`<a class="avatar" href="#/profile" aria-label="Profile">${esc(first(ME.name)[0]||'R')}</a>`:''}</div></div>`;
 }
 function tabbar(route){
@@ -188,7 +188,7 @@ function tabbar(route){
 }
 function memberCard(u){
   const roles=(u.roles||[]).map(r=>`<span>${r==='donor'?'Donor':'Receiver'}</span>`).join('');
-  return `<div class="mcard"><div class="row"><div class="brandm"><img src="assets/logo.svg" alt="">RaktSetu</div><img class="rc" src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram"></div>
+  return `<div class="mcard"><div class="row"><div class="brandm"><img src="assets/logo.svg" alt="">Rotary Blood Bank</div><img class="rc" src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram"></div>
   <div class="who"><b>${esc(u.name)}</b><span class="code">${esc(u.code)}</span><div class="roles">${roles}</div></div><div class="grp">${esc(u.bloodGroup)}</div></div>`;
 }
 function eligibility(u){
@@ -221,9 +221,9 @@ function goNext(){ const n=sessionStorage.getItem('rs_next'); sessionStorage.rem
 
 /* ---------- views ---------- */
 async function vWelcome(){
-  B().innerHTML=`<div class="welcome"><img class="lg" src="assets/logo.svg" alt="RaktSetu logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
+  B().innerHTML=`<div class="welcome"><img class="lg" src="assets/logo.svg" alt="Rotary Blood Bank Goa logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
   <p>Rotary District 3170's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
-  <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About RaktSetu</a></div>
+  <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About Rotary Blood Bank Goa</a></div>
   <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b><br><span class="tiny">President: Rtn. Nikhil Jayant Dixit</span></div></div></div>`;
 }
 async function vLogin(){
@@ -248,7 +248,7 @@ async function vRegister(){
     let h='';
     if(st.step===1){
       const r=(k,i,t,s)=>`<button type="button" class="role glass ${JSON.stringify(st.roles)===JSON.stringify(k)?'on':''}" data-r='${JSON.stringify(k)}'><span class="ri">${icon(i)}</span><span><b>${t}</b><span>${s}</span></span><span class="tick">${icon('check')}</span></button>`;
-      h=`<h1 class="t">Join <em>RaktSetu.</em></h1><p class="muted" style="margin-bottom:20px">How would you like to take part?</p>
+      h=`<h1 class="t">Join <em>the donor network.</em></h1><p class="muted" style="margin-bottom:20px">How would you like to take part?</p>
       <div class="roles">${r(['donor'],'heart','Donor','Get an alert when your blood group can save a life.')}${r(['receiver'],'drop','Receiver','Raise blood requests for a patient or family member.')}${r(['donor','receiver'],'users','Both','Donate when you can, request when you need.')}</div>
       <button class="btn btn-primary btn-block" id="next" style="margin-top:22px">Continue ${icon('right')}</button>`;
     } else if(st.step===2){
@@ -292,10 +292,10 @@ async function vRegister(){
   draw();
 }
 async function vCard(){
-  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">You're in, <em>${esc(first(ME.name))}.</em></h1><p class="muted" style="margin-bottom:22px">This is your RaktSetu member card. Your ID is <b style="color:var(--ink)">${esc(ME.code)}</b>.</p></div>
+  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">You're in, <em>${esc(first(ME.name))}.</em></h1><p class="muted" style="margin-bottom:22px">This is your Rotary Blood Bank Goa member card. Your ID is <b style="color:var(--ink)">${esc(ME.code)}</b>.</p></div>
   ${memberCard(ME)}
   <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button><a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a></div>
-  <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card. Add RaktSetu to your home screen from your browser menu.</p>`;
+  <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card. Add Rotary Blood Bank Goa to your home screen from your browser menu.</p>`;
   $('#alerts').onclick=askPermission;
 }
 async function vHome(){
@@ -373,7 +373,7 @@ async function vReq(id){
   const own=ME&&r.by===ME.uid; const match=ME&&isDonor(ME)&&RS.donorsFor(r.bloodGroup).includes(ME.bloodGroup);
   const responded=ME&&!own?await RS.hasResponded(id):false; const resp=own?await RS.responses(id):[];
   const showContact=own||responded;
-  const msg=`RaktSetu: ${r.bloodGroup} ${r.component} needed. ${r.units} unit(s) at ${r.hospital}, ${r.city} by ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`;
+  const msg=`Rotary Blood Bank Goa: ${r.bloodGroup} ${r.component} needed. ${r.units} unit(s) at ${r.hospital}, ${r.city} by ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`;
   B().innerHTML=`<a class="back" href="#/${own?'live':'live'}">${icon('left')}Requests</a>
   <div class="dh glass hl"><span class="bg-badge">${esc(r.bloodGroup)}</span><div><h1>${esc(r.units)} unit${r.units>1?'s':''} of ${esc(String(r.component||'whole blood').toLowerCase())}</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${statusTag(r.status)}${urgTag(r.urgency)}</div></div></div>
   <div class="kv glass" style="margin-top:12px">
@@ -389,7 +389,7 @@ async function vReq(id){
   const A=$('#acts');
   if(own){
     A.innerHTML=`${r.status==='pending'?`<div class="hint">${icon('clock')}<div>Waiting for Rotary verification. You'll be able to see donors here once it's live.</div></div>`:''}
-      ${r.status==='approved'?`<h2 class="s" style="margin-top:6px">Donors who responded · ${resp.length}</h2><div class="stack">${resp.length?resp.map(d=>`<div class="resp glass"><span class="bg-badge sm">${esc(d.bloodGroup)}</span><div class="tx"><b>${esc(d.name)}</b><span>${esc(d.city||'')} · ${ago(d.at)}</span></div><a href="${telLink(d.mobile)}" aria-label="Call">${icon('phone')}</a><a class="wa" href="${waLink(d.mobile,'Hello from RaktSetu, thank you for offering to donate for '+r.patient+'.')}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon('wa')}</a></div>`).join(''):`<div class="glass empty" style="padding:22px">${icon('bell')}Donors have been alerted. Responses will appear here.</div>`}</div>
+      ${r.status==='approved'?`<h2 class="s" style="margin-top:6px">Donors who responded · ${resp.length}</h2><div class="stack">${resp.length?resp.map(d=>`<div class="resp glass"><span class="bg-badge sm">${esc(d.bloodGroup)}</span><div class="tx"><b>${esc(d.name)}</b><span>${esc(d.city||'')} · ${ago(d.at)}</span></div><a href="${telLink(d.mobile)}" aria-label="Call">${icon('phone')}</a><a class="wa" href="${waLink(d.mobile,'Hello from Rotary Blood Bank Goa, thank you for offering to donate for '+r.patient+'.')}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon('wa')}</a></div>`).join(''):`<div class="glass empty" style="padding:22px">${icon('bell')}Donors have been alerted. Responses will appear here.</div>`}</div>
         <button class="btn btn-ghost btn-block" id="share">${icon('share')}Share this request</button>
         <div class="two"><button class="btn btn-ok" id="ful">${icon('check')}Fulfilled</button><button class="btn btn-ghost" id="cls">Close request</button></div>`:''}`;
     $('#ful')?.addEventListener('click',async()=>{await RS.closeMyRequest(id,'fulfilled');toast('Marked as fulfilled','Thank you. Alerts for this request have stopped.','ok');vReq(id);});
@@ -397,7 +397,7 @@ async function vReq(id){
   } else if(r.status==='approved'){
     if(!ME) A.innerHTML=`<a class="btn btn-primary btn-block" href="#/login" onclick="sessionStorage.setItem('rs_next','req/${esc(id)}')">Sign in to respond</a>`;
     else if(responded) A.innerHTML=`<div class="hint" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:#A7F3D0">${icon('check')}<div>Thank you! The family can see your name and number. Please call them before you go, and carry a photo ID to the blood bank.</div></div>
-      <div class="two"><a class="btn btn-primary" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost" href="${waLink(r.contactPhone,'Hello, I am '+ME.name+' ('+ME.bloodGroup+') from RaktSetu. I can donate for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>`;
+      <div class="two"><a class="btn btn-primary" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost" href="${waLink(r.contactPhone,'Hello, I am '+ME.name+' ('+ME.bloodGroup+') from Rotary Blood Bank Goa. I can donate for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>`;
     else if(match&&isDonor(ME)){
       const el=eligibility(ME);
       A.innerHTML=`${el.ok?'':`<div class="hint">${icon('clock')}<div>Your last donation was recent (${el.text.toLowerCase()}). The blood bank may not accept you yet, but you can still share this request.</div></div>`}
@@ -406,7 +406,7 @@ async function vReq(id){
         <div class="actions"><button class="btn btn-primary btn-block" id="yes">${icon('check')}Yes, share my details</button><button class="btn btn-ghost btn-block" data-close>Cancel</button></div>`,(m,close)=>{$('#yes',m).onclick=async()=>{await RS.respond(id);close();toast('Thank you, '+first(ME.name)+'!','The family has your details.','ok');vReq(id);};});
     } else A.innerHTML=`<div class="hint">${icon('info')}<div>${isDonor(ME)?`Your blood group (${esc(ME.bloodGroup)}) isn't a match for ${esc(r.bloodGroup)}, but sharing this request can still help.`:'Share this request with people who might be able to help.'}</div></div><button class="btn btn-ghost btn-block" id="share">${icon('share')}Share this request</button>`;
   }
-  $('#share')?.addEventListener('click',async()=>{ try{ if(navigator.share) await navigator.share({title:'RaktSetu blood request',text:msg}); else { window.open(waLink('',msg).replace('wa.me/91','wa.me/'),'_blank'); } }catch(e){} });
+  $('#share')?.addEventListener('click',async()=>{ try{ if(navigator.share) await navigator.share({title:'Rotary Blood Bank Goa blood request',text:msg}); else { window.open(waLink('',msg).replace('wa.me/91','wa.me/'),'_blank'); } }catch(e){} });
 }
 async function vAlerts(){
   const feed=await RS.feed(); const seen=+getLS(seenKey(),0);
@@ -433,11 +433,11 @@ async function vProfile(){
     <button class="btn btn-primary btn-block" id="save">Save changes</button>
   </form>
   <div class="actions">
-    <button class="btn btn-ghost btn-block hide" id="inst">${icon('download')}Install RaktSetu on this phone</button>
+    <button class="btn btn-ghost btn-block hide" id="inst">${icon('download')}Install Rotary Blood Bank Goa on this phone</button>
     <button class="btn btn-ghost btn-block" id="perm">${icon('bell')}Notification settings</button>
     <button class="btn btn-block" id="out" style="color:var(--bad)">${icon('logout')}Sign out</button>
   </div>
-  <p class="tiny faint" style="text-align:center;margin-top:16px">RaktSetu · an initiative of Rotary Club of Bhatagram, District 3170</p>`;
+  <p class="tiny faint" style="text-align:center;margin-top:16px">Rotary Blood Bank Goa · an initiative of Rotary Club of Bhatagram, District 3170</p>`;
   const rv=st.roles.length>1?'both':st.roles[0]; seg($('#rs'),rv,v=>st.roles=v==='both'?['donor','receiver']:[v]);
   groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v);
   $('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
@@ -449,10 +449,10 @@ async function vProfile(){
 
 /* ---------- notifications ---------- */
 async function askPermission(){
-  if(!('Notification' in window)){toast('Not supported here','Add RaktSetu to your home screen first, then try again.','err');return;}
+  if(!('Notification' in window)){toast('Not supported here','Add Rotary Blood Bank Goa to your home screen first, then try again.','err');return;}
   if(Notification.permission==='denied'){toast('Notifications are blocked','Allow them in your browser settings for this site.','err');return;}
   const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(p==='granted'){toast('Alerts are on','We\'ll notify you when your blood group is needed.','ok');UI.sysNotify('RaktSetu alerts are on','You\'ll be notified when your blood group is needed.');}
+  if(p==='granted'){toast('Alerts are on','We\'ll notify you when your blood group is needed.','ok');UI.sysNotify('Rotary Blood Bank Goa alerts are on','You\'ll be notified when your blood group is needed.');}
 }
 let knownIds=null;
 async function checkFeed(){

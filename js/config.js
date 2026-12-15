@@ -7,7 +7,7 @@
    ============================================================ */
 window.RS_CONFIG = {
   app: {
-    name: "RaktSetu",
+    name: "Rotary Blood Bank Goa",
     tagline: "Rotary's blood donor network",
     district: "3170",
     region: "Rotary District 3170",

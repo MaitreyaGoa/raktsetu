@@ -1,6 +1,6 @@
 {
-  "name": "RaktSetu · Rotary blood donor network",
-  "short_name": "RaktSetu",
+  "name": "Rotary Blood Bank Goa",
+  "short_name": "Blood Bank Goa",
   "description": "Connects voluntary blood donors with patients who need blood across Rotary District 3170.",
   "start_url": "app.html#/home",
   "scope": "./",
