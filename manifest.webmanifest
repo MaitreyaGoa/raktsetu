@@ -1,0 +1,15 @@
+{
+  "name": "RaktSetu · Rotary blood donor network",
+  "short_name": "RaktSetu",
+  "description": "Connects voluntary blood donors with patients who need blood across Rotary District 3170.",
+  "start_url": "app.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09060D",
+  "theme_color": "#09060D",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

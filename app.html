@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RaktSetu app</title>
+<meta name="claude:search" content="RaktSetu is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="theme-color" content="#09060D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/rs.css">
+<style>
+.col{width:min(560px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 130px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.top .r{display:flex;gap:8px;align-items:center}
+@media(max-width:440px){.top .preview-badge span{display:none}.top .brand small{display:none}}
+.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:linear-gradient(145deg,#FF5A72,#9F1239);text-decoration:none}
+.view{animation:vin .45s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(12px)}}
+h1.t{font-size:1.9rem;letter-spacing:-.035em;line-height:1.08;margin-bottom:6px}
+h1.t em{font-family:var(--serif);font-weight:400}
+h2.s{font-size:1.02rem;letter-spacing:-.01em;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
+.stack{display:grid;gap:14px}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:var(--mute);text-decoration:none;margin-bottom:14px}
+.back svg{width:18px;height:18px}
+
+/* member card */
+.mcard{position:relative;overflow:hidden;border-radius:26px;padding:20px 22px;min-height:196px;background:linear-gradient(135deg,#FF4D6D 0%,#B3123D 45%,#4C0820 100%);box-shadow:0 30px 60px -24px rgba(225,29,72,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.mcard::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 0%,rgba(255,255,255,.3),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);pointer-events:none}
+.mcard .row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.mcard .brandm{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.mcard .brandm img{width:24px;height:24px;filter:brightness(0) invert(1)}
+.mcard .rc{width:34px;height:34px;border-radius:50%;background:#fff;padding:1px}
+.mcard .grp{font-size:3.7rem;font-weight:800;letter-spacing:-.05em;line-height:.9;position:absolute;right:22px;bottom:18px;z-index:1}
+.mcard .who{position:absolute;left:22px;bottom:20px;z-index:1}
+.mcard .who b{display:block;font-size:1.15rem;letter-spacing:-.01em}
+.mcard .who .code{font-family:ui-monospace,Menlo,monospace;font-size:.84rem;letter-spacing:.14em;opacity:.9}
+.mcard .roles{display:flex;gap:6px;margin-top:8px}
+.mcard .roles span{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2)}
+
+/* quick tiles */
+.quick{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.qt{padding:18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;border-radius:var(--r);transition:transform .25s var(--ease)}
+.qt:active{transform:scale(.98)}
+.qt .qi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.qt .qi svg{width:21px;height:21px}
+.qt b{font-size:1.06rem;display:block}
+.qt span{font-size:.8rem;opacity:.78}
+.qt.red{background:linear-gradient(145deg,#FF4D6D,#C3123F 60%,#7A0B2B);box-shadow:var(--glow)}
+
+/* availability */
+.avail{padding:16px 18px;display:flex;align-items:center;gap:14px}
+.avail .txt{flex:1}
+.avail .txt b{display:block;font-size:.98rem}
+.avail .txt span{font-size:.82rem;color:var(--mute)}
+.ring{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1a0d17}
+.ring b{position:relative;font-size:.92rem;line-height:1;text-align:center}
+.ring b small{display:block;font-size:.52rem;color:var(--mute);margin-top:2px}
+
+/* request cards */
+.rq{padding:16px;display:flex;flex-direction:column;gap:12px;text-decoration:none;border-radius:var(--r);transition:transform .25s var(--ease),border-color .25s}
+.rq:active{transform:scale(.985)}
+.rq .r1{display:flex;gap:13px;align-items:center}
+.rq .r1 .tx{flex:1;min-width:0}
+.rq .r1 b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq .r1 .tx span{font-size:.8rem;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq .r1>svg{width:18px;height:18px;color:var(--faint);flex:none}
+.rq .meta{display:flex;flex-wrap:wrap;gap:6px}
+.rq.match{border-color:rgba(52,211,153,.4);background:linear-gradient(160deg,rgba(52,211,153,.1),var(--glass) 60%)}
+.chip.mt{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.4);color:#A7F3D0}
+
+/* detail */
+.dh{padding:22px;display:flex;gap:16px;align-items:center}
+.dh .bg-badge{width:72px;height:72px;font-size:1.5rem;border-radius:22px}
+.dh h1{font-size:1.4rem;letter-spacing:-.02em;line-height:1.15}
+.kv{padding:6px 18px}
+.kv div{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.kv div:last-child{border-bottom:0}
+.kv svg{width:19px;height:19px;color:var(--rose);flex:none;margin-top:2px}
+.kv span{font-size:.78rem;color:var(--mute);display:block}
+.kv b{font-weight:650;font-size:.96rem}
+.actions{display:grid;gap:10px;margin-top:16px}
+.actions .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resp{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.resp .tx{flex:1}
+.resp .tx b{display:block;font-size:.94rem}
+.resp .tx span{font-size:.78rem;color:var(--mute)}
+.resp a{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line)}
+.resp a svg{width:18px;height:18px}
+.resp a.wa{color:#4ADE80}
+
+/* alerts */
+.al{padding:16px;display:flex;gap:13px;text-decoration:none;border-radius:var(--r)}
+.al .ai{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#FF5A72,#C3123F);font-weight:800;font-size:.86rem}
+.al .ai.ann{background:linear-gradient(145deg,#FFD27A,#F7A81B);color:#2A1700}
+.al .ai svg{width:20px;height:20px}
+.al .tx{flex:1;min-width:0}
+.al b{display:block;font-size:.95rem;line-height:1.3}
+.al p{font-size:.84rem;color:var(--mute);margin-top:3px}
+.al time{font-size:.72rem;color:var(--faint);display:block;margin-top:6px}
+.al.new{border-color:rgba(255,77,109,.45)}
+.al.new b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red2);margin-left:8px;vertical-align:middle}
+
+/* register */
+.prog{display:flex;gap:6px;margin:4px 0 22px}
+.prog i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.prog i.on::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#FF4D6D,#F7A81B);animation:grow .5s var(--ease)}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}}
+.roles{display:grid;gap:12px}
+.role{display:flex;gap:16px;align-items:center;padding:18px;border-radius:var(--r);text-align:left;width:100%;transition:all .25s var(--ease)}
+.role .ri{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.07)}
+.role .ri svg{width:24px;height:24px}
+.role b{display:block;font-size:1.04rem}
+.role span{font-size:.84rem;color:var(--mute)}
+.role .tick{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none}
+.role .tick svg{width:14px;height:14px;opacity:0}
+.role.on{border-color:rgba(255,77,109,.6);background:linear-gradient(160deg,rgba(255,77,109,.16),var(--glass))}
+.role.on .ri{background:linear-gradient(145deg,#FF5A72,#C3123F)}
+.role.on .tick{background:var(--red);border-color:var(--red)}
+.role.on .tick svg{opacity:1}
+.form{display:grid;gap:16px}
+.hint{padding:14px 16px;border-radius:16px;font-size:.84rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;display:flex;gap:10px;align-items:flex-start}
+.hint svg{width:18px;height:18px;flex:none;margin-top:1px}
+.hint button{color:#FFD27A;font-weight:800;text-decoration:underline}
+.welcome{min-height:calc(100dvh - 160px);display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}
+.welcome .lg{width:96px;height:96px;margin-bottom:24px;filter:drop-shadow(0 20px 40px rgba(225,29,72,.55));animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}}
+.welcome h1{font-size:2.5rem;letter-spacing:-.045em;line-height:1;margin-bottom:12px}
+.welcome h1 em{font-family:var(--serif);font-weight:400}
+.welcome p{color:var(--mute);max-width:360px;margin-bottom:30px}
+.welcome .btns{display:grid;gap:10px;width:100%;max-width:360px}
+.welcome .rcx{display:flex;align-items:center;gap:10px;margin-top:34px;font-size:.78rem;color:var(--mute);text-align:left}
+.welcome .rcx img{width:40px;height:40px;border-radius:50%}
+.success{text-align:center;padding-top:10px}
+.success .okc{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#34D399,#059669);box-shadow:0 20px 50px -12px rgba(16,185,129,.7);animation:pop .7s var(--ease)}
+.success .okc svg{width:40px;height:40px;color:#03281c}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+
+/* tabbar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px;border-radius:26px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:.64rem;font-weight:700;color:var(--faint);text-decoration:none;position:relative;transition:color .2s}
+.tabbar a svg{width:22px;height:22px}
+.tabbar a.on{color:var(--ink)}
+.tabbar a.on::before{content:"";position:absolute;top:-8px;width:20px;height:3px;border-radius:3px;background:var(--red2);box-shadow:0 0 12px var(--red2)}
+.tabbar a.fab{width:58px;height:58px;margin:-26px auto 0;border-radius:20px;justify-content:center;color:#fff;background:linear-gradient(145deg,#FF4D6D,#C3123F);box-shadow:0 14px 30px -8px rgba(225,29,72,.9),0 0 0 6px rgba(9,6,13,.9)}
+.tabbar a.fab svg{width:26px;height:26px}
+.tabbar a.fab::before{display:none}
+.tabbar .dot{top:0;right:calc(50% - 20px)}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="col"><div id="view"></div></div>
+<nav class="tabbar glass hide" id="tabbar" aria-label="Main"></nav>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+const {icon,esc,$,$$,fmtDate,fmtShort,ago,dueLabel,urgTag,statusTag,telLink,waLink,toast,modal,seg,groupPicker}=UI;
+const V=$('#view'); let ME=null; let lastRoute='';
+const GOA=['Bicholim','Sanquelim','Mapusa','Panaji','Ponda','Margao','Vasco da Gama','Pernem','Valpoi','Curchorem','Quepem','Canacona','Sanguem','Dharbandora','Belagavi'];
+const HOSP=['Goa Medical College, Bambolim','North Goa District Hospital, Mapusa','South Goa District Hospital, Margao','Sub-District Hospital, Ponda','Hospicio Hospital, Margao','Manipal Hospital, Dona Paula','Healthway Hospital, Old Goa','Victor Hospital, Margao'];
+const first = n => String(n||'').split(' ')[0];
+const isDonor = u => (u?.roles||[]).includes('donor');
+const seenKey = () => 'rs_seen_'+(ME?ME.uid:'x');
+const getLS=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}}, setLS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const greet = () => { const h=new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; };
+
+/* ---------- shell ---------- */
+function topbar(){
+  return `<div class="top"><a class="brand" href="#/home"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Rotary District 3170</small></div></a>
+  <div class="r">${UI.previewBadge()}${ME?`<a class="avatar" href="#/profile" aria-label="Profile">${esc(first(ME.name)[0]||'R')}</a>`:''}</div></div>`;
+}
+function tabbar(route){
+  const tb=$('#tabbar'); if(!ME){tb.classList.add('hide');return;}
+  tb.classList.remove('hide');
+  const t=(h,i,l)=>`<a href="#/${h}" class="${route===h?'on':''}">${icon(i)}<span>${l}</span>${h==='alerts'?'<span class="dot hide" id="adot"></span>':''}</a>`;
+  tb.innerHTML=t('home','home','Home')+t('live','drop','Requests')+`<a href="#/request" class="fab" aria-label="Request blood">${icon('plus')}</a>`+t('alerts','bell','Alerts')+t('profile','user','Profile');
+  updateDot();
+}
+function memberCard(u){
+  const roles=(u.roles||[]).map(r=>`<span>${r==='donor'?'Donor':'Receiver'}</span>`).join('');
+  return `<div class="mcard"><div class="row"><div class="brandm"><img src="assets/logo.svg" alt="">RaktSetu</div><img class="rc" src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram"></div>
+  <div class="who"><b>${esc(u.name)}</b><span class="code">${esc(u.code)}</span><div class="roles">${roles}</div></div><div class="grp">${esc(u.bloodGroup)}</div></div>`;
+}
+function eligibility(u){
+  const nx=RS.nextEligible(u); const gap=(u.gender==='F'?120:90);
+  if(!nx||nx<=Date.now()) return {ok:true,days:0,p:100,text:"You're eligible to donate"};
+  const days=Math.ceil((nx-Date.now())/RS.DAY); return {ok:false,days,p:Math.round((1-days/gap)*100),text:`Eligible again on ${fmtShort(nx)}`};
+}
+function reqCard(r,u){
+  const match = u && isDonor(u) && RS.donorsFor(r.bloodGroup).includes(u.bloodGroup) && r.status==='approved';
+  return `<a class="rq glass ${match?'match':''}" href="#/req/${esc(r.id)}">
+    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.units)} unit${r.units>1?'s':''} · ${esc(r.component||'Whole blood')}</b><span>${esc(r.hospital)}</span></div>${icon('right')}</div>
+    <div class="meta">${r.status!=='approved'?statusTag(r.status):urgTag(r.urgency)}<span class="chip">${icon('pin')}${esc(r.city)}</span><span class="chip">${icon('cal')}${dueLabel(r.neededBy)}</span>${match?`<span class="chip mt">${icon('check')}Matches you</span>`:''}</div></a>`;
+}
+
+/* ---------- router ---------- */
+const routes={
+  welcome:vWelcome, login:vLogin, register:vRegister, home:vHome, live:vLive, request:vRequest, req:vReq, alerts:vAlerts, profile:vProfile, card:vCard, sent:vSent
+};
+const needAuth=['home','live','request','alerts','profile','card','sent'];
+async function route(){
+  const h=location.hash.replace(/^#\/?/,''); let [name,arg]=h.split('/'); name=(name||'').split('?')[0]; const r=routes[name]?name:(ME?'home':'welcome');
+  if(needAuth.includes(r)&&!ME){ sessionStorage.setItem('rs_next',h); location.hash='#/login'; return; }
+  if((r==='welcome'||r==='login'||r==='register')&&ME){ location.hash='#/home'; return; }
+  lastRoute=h; tabbar(r); window.scrollTo(0,0);
+  V.innerHTML=`<div class="view">${topbar()}<div id="body"><div class="skel" style="height:200px"></div></div></div>`;
+  try{ await routes[r](arg?decodeURIComponent(arg):''); }catch(e){ console.error(e); $('#body').innerHTML=`<div class="glass empty">${icon('alert')}${esc(e.message||'Something went wrong')}</div>`; }
+}
+const B=()=>$('#body');
+function goNext(){ const n=sessionStorage.getItem('rs_next'); sessionStorage.removeItem('rs_next'); location.hash='#/'+(n&&!/^(login|register|welcome)/.test(n)?n:'home'); }
+
+/* ---------- views ---------- */
+async function vWelcome(){
+  B().innerHTML=`<div class="welcome"><img class="lg" src="assets/logo.svg" alt="RaktSetu logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
+  <p>Rotary District 3170's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
+  <div class="btns"><a class="btn btn-primary btn-block" href="#/register">${icon('heart')}Create my account</a><a class="btn btn-ghost btn-block" href="#/login">Sign in</a><a class="btn btn-block" href="index.html" style="color:var(--mute)">About RaktSetu</a></div>
+  <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b></div></div></div>`;
+}
+async function vLogin(){
+  B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a><h1 class="t">Welcome <em>back.</em></h1><p class="muted" style="margin-bottom:22px">Sign in with your mobile number.</p>
+  <form class="form" id="f">
+    ${RS.LIVE?'':`<div class="hint">${icon('sparkle')}<div>Preview mode. Try the demo account: <b>9999999999</b> / <b>demo123</b>. <button type="button" id="demo">Fill it in</button></div></div>`}
+    <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></label>
+    <label class="field"><span>Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary btn-block" id="go">Sign in</button>
+    <p class="small muted" style="text-align:center">New here? <a href="#/register" style="color:var(--rose);font-weight:700">Create an account</a><br><span class="tiny faint">Forgot your password? Contact your Rotary admin to reset it.</span></p>
+  </form>`;
+  $('#demo')?.addEventListener('click',()=>{$('[name=mobile]').value='9999999999';$('[name=password]').value='demo123';});
+  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;b.textContent='Signing in…';
+    try{await RS.login(f.get('mobile'),f.get('password'));ME=await RS.me();toast('Signed in',`Welcome back, ${first(ME.name)}.`,'ok');goNext();}
+    catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;b.textContent='Sign in';}};
+}
+async function vRegister(){
+  const st={step:1,roles:['donor'],gender:'M',bloodGroup:'',never:false};
+  const q=new URLSearchParams(location.hash.split('?')[1]||''); if(q.get('role')==='receiver') st.roles=['receiver'];
+  const draw=()=>{
+    const prog=`<div class="prog">${[1,2,3].map(i=>`<i class="${i<=st.step?'on':''}"></i>`).join('')}</div>`;
+    let h='';
+    if(st.step===1){
+      const r=(k,i,t,s)=>`<button type="button" class="role glass ${JSON.stringify(st.roles)===JSON.stringify(k)?'on':''}" data-r='${JSON.stringify(k)}'><span class="ri">${icon(i)}</span><span><b>${t}</b><span>${s}</span></span><span class="tick">${icon('check')}</span></button>`;
+      h=`<h1 class="t">Join <em>RaktSetu.</em></h1><p class="muted" style="margin-bottom:20px">How would you like to take part?</p>
+      <div class="roles">${r(['donor'],'heart','Donor','Get an alert when your blood group can save a life.')}${r(['receiver'],'drop','Receiver','Raise blood requests for a patient or family member.')}${r(['donor','receiver'],'users','Both','Donate when you can, request when you need.')}</div>
+      <button class="btn btn-primary btn-block" id="next" style="margin-top:22px">Continue ${icon('right')}</button>`;
+    } else if(st.step===2){
+      h=`<h1 class="t">About <em>you.</em></h1><p class="muted" style="margin-bottom:20px">Your mobile number is your login.</p>
+      <form class="form" id="f2">
+        <label class="field"><span>Full name <b>*</b></span><input class="input" name="name" value="${esc(st.name||'')}" autocomplete="name" required></label>
+        <label class="field"><span>Mobile number <b>*</b></span><input class="input" name="mobile" value="${esc(st.mobile||'')}" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" pattern="[0-9 +]{10,14}" required></label>
+        <label class="field"><span>Create a password <b>*</b></span><input class="input" name="password" type="password" minlength="6" value="${esc(st.password||'')}" autocomplete="new-password" placeholder="At least 6 characters" required></label>
+        <div class="field"><span>Gender</span><div class="seg" id="gseg"><button data-v="M">Male</button><button data-v="F">Female</button><button data-v="O">Other</button></div></div>
+        <div class="row2"><label class="field"><span>Age <b>*</b></span><input class="input" name="age" type="number" min="16" max="90" inputmode="numeric" value="${esc(st.age||'')}" required></label>
+        <label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns" value="${esc(st.city||'')}" placeholder="e.g. Bicholim" required></label></div>
+        <label class="field"><span>Area / village (optional)</span><input class="input" name="area" value="${esc(st.area||'')}" placeholder="e.g. Bordem"></label>
+        <datalist id="towns">${GOA.map(t=>`<option value="${t}">`).join('')}</datalist>
+        <div class="row2"><button type="button" class="btn btn-ghost" id="prev">Back</button><button class="btn btn-primary">Continue</button></div>
+      </form>`;
+    } else {
+      const donor=st.roles.includes('donor');
+      h=`<h1 class="t">Your blood <em>group.</em></h1><p class="muted" style="margin-bottom:20px">If you're not sure, the blood bank can test it at your next visit. You can update it later.</p>
+      <form class="form" id="f3">
+        <div class="groups" id="gp"></div>
+        ${donor?`<label class="field"><span>Last blood donation</span><input class="input" type="date" name="last" max="${new Date().toISOString().slice(0,10)}" value="${esc(st.lastDonation||'')}" ${st.never?'disabled':''}></label>
+        <label class="check"><input type="checkbox" id="never" ${st.never?'checked':''}> I haven't donated before / don't remember</label>
+        <label class="check"><input type="checkbox" required> I'm donating voluntarily. I will not ask for or accept money for blood.</label>`:''}
+        <label class="check"><input type="checkbox" required> I agree that Rotary admins can see my details, and that my name and number are shared with a patient's family when I respond to a request.</label>
+        <div class="row2"><button type="button" class="btn btn-ghost" id="prev">Back</button><button class="btn btn-primary" id="go">Create account</button></div>
+      </form>`;
+    }
+    B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a>${prog}${h}`;
+    if(st.step===1){ $$('.role').forEach(b=>b.onclick=()=>{st.roles=JSON.parse(b.dataset.r);draw();}); $('#next').onclick=()=>{st.step=2;draw();}; }
+    if(st.step===2){ seg($('#gseg'),st.gender,v=>st.gender=v); $('#prev').onclick=()=>{st.step=1;draw();};
+      $('#f2').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(st,Object.fromEntries(f));if(RS.digits(st.mobile).length!==10){toast('Check your mobile number','Enter a 10-digit number.','err');return;}st.step=3;draw();}; }
+    if(st.step===3){ groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v); $('#prev').onclick=()=>{st.step=2;draw();};
+      $('#never')?.addEventListener('change',e=>{st.never=e.target.checked;$('[name=last]').disabled=st.never;});
+      $('#f3').onsubmit=async e=>{e.preventDefault(); if(!st.bloodGroup){toast('Pick your blood group','Tap one of the eight groups.','err');return;}
+        st.lastDonation=st.never?'':($('[name=last]')?.value||'');
+        const b=$('#go');b.disabled=true;b.textContent='Creating…';
+        try{ await RS.register({name:st.name,mobile:st.mobile,password:st.password,gender:st.gender,age:st.age,city:st.city,area:st.area,bloodGroup:st.bloodGroup,roles:st.roles,lastDonation:st.lastDonation});
+          ME=await RS.me(); setLS(seenKey(),String(Date.now())); location.hash='#/card'; }
+        catch(err){toast('Could not register',err.message,'err');b.disabled=false;b.textContent='Create account';}}; }
+  };
+  draw();
+}
+async function vCard(){
+  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">You're in, <em>${esc(first(ME.name))}.</em></h1><p class="muted" style="margin-bottom:22px">This is your RaktSetu member card. Your ID is <b style="color:var(--ink)">${esc(ME.code)}</b>.</p></div>
+  ${memberCard(ME)}
+  <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button><a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a></div>
+  <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card. Add RaktSetu to your home screen from your browser menu.</p>`;
+  $('#alerts').onclick=askPermission;
+}
+async function vHome(){
+  ME=await RS.me(); if(!ME){location.hash='#/login';return;}
+  const [mine,live,feed]=await Promise.all([RS.myRequests(),RS.liveRequests(),RS.feed()]);
+  const seen=+getLS(seenKey(),0); const unread=feed.filter(b=>b.createdAt>seen).length;
+  const el=eligibility(ME); const donor=isDonor(ME);
+  const sorted=live.slice().sort((a,b)=>(+(RS.donorsFor(b.bloodGroup).includes(ME.bloodGroup)))-(+(RS.donorsFor(a.bloodGroup).includes(ME.bloodGroup)))||new Date(a.neededBy)-new Date(b.neededBy));
+  B().innerHTML=`<p class="muted small">${greet()},</p><h1 class="t" style="margin-bottom:16px">${esc(first(ME.name))} <span style="font-size:1.6rem">👋</span></h1>
+  ${memberCard(ME)}
+  ${donor?`<div class="avail glass" style="margin-top:14px"><div class="ring" style="--p:${el.p};--c:${el.ok?'var(--ok)':'var(--gold)'}"><b>${el.ok?icon('check').replace('<svg','<svg style="width:22px;height:22px;color:var(--ok)"'):el.days+'<small>days</small>'}</b></div>
+    <div class="txt"><b>${ME.available===false?'Not taking alerts':el.ok?'Ready to donate':'Resting'}</b><span>${el.text}</span></div>
+    <label class="switch" title="Available for alerts"><input type="checkbox" id="av" ${ME.available!==false?'checked':''}><i></i></label></div>`:''}
+  <div class="quick" style="margin-top:14px">
+    <a class="qt red" href="#/request"><span class="qi">${icon('plus')}</span><div><b>Request blood</b><span>Verified by Rotary</span></div></a>
+    <a class="qt glass" href="#/alerts"><span class="qi" style="background:rgba(247,168,27,.16);color:var(--gold)">${icon('bell')}</span><div><b>${unread?unread+' new':'Alerts'}</b><span>${feed.length} total</span></div></a>
+  </div>
+  ${mine.length?`<h2 class="s">My requests</h2><div class="stack">${mine.slice(0,3).map(r=>reqCard(r,null)).join('')}</div>`:''}
+  <h2 class="s">Open requests <a href="#/live">See all</a></h2>
+  <div class="stack">${sorted.length?sorted.slice(0,4).map(r=>reqCard(r,ME)).join(''):`<div class="glass empty">${icon('heart')}No open requests right now.</div>`}</div>`;
+  $('#av')?.addEventListener('change',async e=>{ME=await RS.updateMe({available:e.target.checked});toast(e.target.checked?'You will get alerts':'Alerts paused',e.target.checked?'Thank you for being available.':'Turn this back on any time.','ok');vHome();});
+}
+async function vLive(){
+  const live=await RS.liveRequests(); const mine=await RS.myRequests();
+  let f='match';
+  const draw=()=>{
+    let list=live.slice().sort((a,b)=>new Date(a.neededBy)-new Date(b.neededBy));
+    if(f==='match') list=list.filter(r=>RS.donorsFor(r.bloodGroup).includes(ME.bloodGroup));
+    $('#ll').innerHTML = f==='mine' ? (mine.length?mine.map(r=>reqCard(r,null)).join(''):`<div class="glass empty">${icon('drop')}You haven't raised any requests.<br><a class="btn btn-primary btn-sm" style="margin-top:14px" href="#/request">Request blood</a></div>`)
+      : (list.length?list.map(r=>reqCard(r,ME)).join(''):`<div class="glass empty">${icon('heart')}${f==='match'?'No open requests match your blood group right now.':'No open requests right now.'}</div>`);
+  };
+  B().innerHTML=`<h1 class="t">Blood <em>requests</em></h1><p class="muted small" style="margin-bottom:16px">Verified by Rotary admins.</p>
+  <div class="seg" id="fs" style="margin-bottom:16px"><button data-v="match">For ${esc(ME.bloodGroup)}</button><button data-v="all">All open</button><button data-v="mine">Mine</button></div><div class="stack" id="ll"></div>`;
+  seg($('#fs'),f,v=>{f=v;draw();}); draw();
+}
+async function vRequest(){
+  const st={bloodGroup:'',component:'Whole blood',units:1,urgency:'Urgent'};
+  const tmr=new Date(Date.now()+RS.DAY).toISOString().slice(0,10), today=new Date().toISOString().slice(0,10);
+  B().innerHTML=`<a class="back" href="#/home">${icon('left')}Back</a><h1 class="t">Request <em>blood</em></h1><p class="muted small" style="margin-bottom:20px">A Rotary admin will verify this and alert matching donors.</p>
+  <form class="form" id="f">
+    <label class="field"><span>Patient name <b>*</b></span><input class="input" name="patient" required placeholder="e.g. Mrs. Sunita Gawas"></label>
+    <div class="field"><span>Blood group needed <b>*</b></span><div class="groups" id="gp"></div></div>
+    <div class="field"><span>Component</span><div class="seg" id="cs" style="flex-wrap:wrap"><button data-v="Whole blood">Whole blood</button><button data-v="Red cells">Red cells</button><button data-v="Platelets">Platelets</button><button data-v="Plasma">Plasma</button></div></div>
+    <div class="row2"><div class="field"><span>Units needed <b>*</b></span><div class="stepper"><button type="button" id="um">−</button><output id="uo">1</output><button type="button" id="up">+</button></div></div>
+    <label class="field"><span>Needed by <b>*</b></span><input class="input" type="date" name="neededBy" min="${today}" value="${tmr}" required></label></div>
+    <div class="field"><span>Urgency</span><div class="seg" id="us"><button data-v="Emergency">Emergency</button><button data-v="Urgent">Urgent</button><button data-v="Planned">Planned</button></div></div>
+    <label class="field"><span>Hospital / blood bank <b>*</b></span><input class="input" name="hospital" list="hosp" required placeholder="Start typing…"></label>
+    <datalist id="hosp">${HOSP.map(h=>`<option value="${h}">`).join('')}</datalist>
+    <label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns2" value="${esc(ME.city||'')}" required></label>
+    <datalist id="towns2">${GOA.map(t=>`<option value="${t}">`).join('')}</datalist>
+    <div class="row2"><label class="field"><span>Contact person <b>*</b></span><input class="input" name="contactName" value="${esc(ME.name)}" required></label>
+    <label class="field"><span>Contact mobile <b>*</b></span><input class="input" name="contactPhone" inputmode="numeric" value="${esc(ME.mobile)}" required></label></div>
+    <label class="field"><span>Note for donors (optional)</span><textarea class="input" name="note" placeholder="Ward / bed number, reason, where to report…"></textarea></label>
+    <div class="hint">${icon('info')}<div>Requests are checked by Rotary before going live, usually within the hour. In an emergency, also call the hospital's blood bank directly.</div></div>
+    <button class="btn btn-primary btn-block" id="go">${icon('send')}Send request</button>
+  </form>`;
+  groupPicker($('#gp'),'',v=>st.bloodGroup=v); seg($('#cs'),st.component,v=>st.component=v); seg($('#us'),st.urgency,v=>st.urgency=v);
+  const setU=n=>{st.units=Math.max(1,Math.min(20,n));$('#uo').textContent=st.units;}; $('#um').onclick=()=>setU(st.units-1); $('#up').onclick=()=>setU(st.units+1);
+  $('#f').onsubmit=async e=>{e.preventDefault(); if(!st.bloodGroup){toast('Pick a blood group','Which blood group does the patient need?','err');return;}
+    const f=Object.fromEntries(new FormData(e.target)); if(RS.digits(f.contactPhone).length!==10){toast('Check the contact number','Enter a 10-digit mobile.','err');return;}
+    const b=$('#go');b.disabled=true;b.textContent='Sending…';
+    try{ const id=await RS.createRequest({patient:f.patient.trim(),bloodGroup:st.bloodGroup,component:st.component,units:st.units,neededBy:f.neededBy,urgency:st.urgency,hospital:f.hospital.trim(),city:f.city.trim(),contactName:f.contactName.trim(),contactPhone:RS.digits(f.contactPhone),note:(f.note||'').trim()});
+      location.hash='#/sent/'+id; }catch(err){toast('Could not send',err.message,'err');b.disabled=false;b.innerHTML=icon('send')+'Send request';}};
+}
+async function vSent(id){
+  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">Request <em>sent.</em></h1><p class="muted" style="margin-bottom:22px">A Rotary admin will verify it and alert matching donors. You'll see donors who respond on the request page.</p></div>
+  <div class="glass" style="padding:18px;display:grid;gap:14px">
+    ${['Submitted','Verified by Rotary','Donors alerted','Donors respond'].map((s,i)=>`<div style="display:flex;gap:12px;align-items:center"><span class="chip ${i===0?'st-approved':''}" style="width:30px;justify-content:center;padding:0">${i===0?icon('check'):i+1}</span><b style="font-weight:${i===0?800:500};color:${i===0?'var(--ink)':'var(--mute)'}">${s}</b></div>`).join('')}
+  </div>
+  <div class="actions"><a class="btn btn-primary btn-block" href="#/req/${esc(id)}">View my request</a><a class="btn btn-ghost btn-block" href="#/home">Back to home</a></div>`;
+}
+async function vReq(id){
+  const r=await RS.getRequest(id);
+  if(!r){ B().innerHTML=`<a class="back" href="#/live">${icon('left')}Back</a><div class="glass empty">${icon('info')}${ME?'This request is not available. It may have been fulfilled or closed.':'Sign in to see this request.'}${ME?'':`<br><a class="btn btn-primary btn-sm" style="margin-top:14px" href="#/login" onclick="sessionStorage.setItem('rs_next','req/${esc(id)}')">Sign in</a>`}</div>`; return; }
+  const own=ME&&r.by===ME.uid; const match=ME&&isDonor(ME)&&RS.donorsFor(r.bloodGroup).includes(ME.bloodGroup);
+  const responded=ME&&!own?await RS.hasResponded(id):false; const resp=own?await RS.responses(id):[];
+  const showContact=own||responded;
+  const msg=`RaktSetu: ${r.bloodGroup} ${r.component} needed. ${r.units} unit(s) at ${r.hospital}, ${r.city} by ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`;
+  B().innerHTML=`<a class="back" href="#/${own?'live':'live'}">${icon('left')}Requests</a>
+  <div class="dh glass hl"><span class="bg-badge">${esc(r.bloodGroup)}</span><div><h1>${esc(r.units)} unit${r.units>1?'s':''} of ${esc(String(r.component||'whole blood').toLowerCase())}</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${statusTag(r.status)}${urgTag(r.urgency)}</div></div></div>
+  <div class="kv glass" style="margin-top:12px">
+    <div>${icon('user')}<p><span>Patient</span><b>${esc(r.patient)}</b></p></div>
+    <div>${icon('hospital')}<p><span>Hospital</span><b>${esc(r.hospital)}</b></p></div>
+    <div>${icon('pin')}<p><span>Town</span><b>${esc(r.city)}</b></p></div>
+    <div>${icon('cal')}<p><span>Needed by</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></p></div>
+    ${r.note?`<div>${icon('info')}<p><span>Note</span><b>${esc(r.note)}</b></p></div>`:''}
+    ${showContact?`<div>${icon('phone')}<p><span>Contact</span><b>${esc(r.contactName)} · ${esc(r.contactPhone)}</b></p></div>`:''}
+    ${r.status==='rejected'&&r.reason?`<div>${icon('alert')}<p><span>Admin note</span><b>${esc(r.reason)}</b></p></div>`:''}
+  </div>
+  <div class="actions" id="acts"></div>`;
+  const A=$('#acts');
+  if(own){
+    A.innerHTML=`${r.status==='pending'?`<div class="hint">${icon('clock')}<div>Waiting for Rotary verification. You'll be able to see donors here once it's live.</div></div>`:''}
+      ${r.status==='approved'?`<h2 class="s" style="margin-top:6px">Donors who responded · ${resp.length}</h2><div class="stack">${resp.length?resp.map(d=>`<div class="resp glass"><span class="bg-badge sm">${esc(d.bloodGroup)}</span><div class="tx"><b>${esc(d.name)}</b><span>${esc(d.city||'')} · ${ago(d.at)}</span></div><a href="${telLink(d.mobile)}" aria-label="Call">${icon('phone')}</a><a class="wa" href="${waLink(d.mobile,'Hello from RaktSetu, thank you for offering to donate for '+r.patient+'.')}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon('wa')}</a></div>`).join(''):`<div class="glass empty" style="padding:22px">${icon('bell')}Donors have been alerted. Responses will appear here.</div>`}</div>
+        <button class="btn btn-ghost btn-block" id="share">${icon('share')}Share this request</button>
+        <div class="two"><button class="btn btn-ok" id="ful">${icon('check')}Fulfilled</button><button class="btn btn-ghost" id="cls">Close request</button></div>`:''}`;
+    $('#ful')?.addEventListener('click',async()=>{await RS.closeMyRequest(id,'fulfilled');toast('Marked as fulfilled','Thank you. Alerts for this request have stopped.','ok');vReq(id);});
+    $('#cls')?.addEventListener('click',async()=>{if(await UI.ask('Close this request?','Donors will stop seeing it and alerts will stop.','Close request')) {await RS.closeMyRequest(id,'closed');vReq(id);}});
+  } else if(r.status==='approved'){
+    if(!ME) A.innerHTML=`<a class="btn btn-primary btn-block" href="#/login" onclick="sessionStorage.setItem('rs_next','req/${esc(id)}')">Sign in to respond</a>`;
+    else if(responded) A.innerHTML=`<div class="hint" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:#A7F3D0">${icon('check')}<div>Thank you! The family can see your name and number. Please call them before you go, and carry a photo ID to the blood bank.</div></div>
+      <div class="two"><a class="btn btn-primary" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost" href="${waLink(r.contactPhone,'Hello, I am '+ME.name+' ('+ME.bloodGroup+') from RaktSetu. I can donate for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>`;
+    else if(match&&isDonor(ME)){
+      const el=eligibility(ME);
+      A.innerHTML=`${el.ok?'':`<div class="hint">${icon('clock')}<div>Your last donation was recent (${el.text.toLowerCase()}). The blood bank may not accept you yet, but you can still share this request.</div></div>`}
+      <button class="btn btn-primary btn-block" id="can" style="height:58px">${icon('heart')}I can donate</button><button class="btn btn-ghost btn-block" id="share">${icon('share')}Share with friends</button>`;
+      $('#can').onclick=()=>modal(`<h3>Confirm you can donate</h3><p class="muted small" style="margin:6px 0 16px">Your name and mobile number will be shared with <b style="color:var(--ink)">${esc(r.contactName)}</b> so they can coordinate. Please donate only if you're feeling well.</p>
+        <div class="actions"><button class="btn btn-primary btn-block" id="yes">${icon('check')}Yes, share my details</button><button class="btn btn-ghost btn-block" data-close>Cancel</button></div>`,(m,close)=>{$('#yes',m).onclick=async()=>{await RS.respond(id);close();toast('Thank you, '+first(ME.name)+'!','The family has your details.','ok');vReq(id);};});
+    } else A.innerHTML=`<div class="hint">${icon('info')}<div>${isDonor(ME)?`Your blood group (${esc(ME.bloodGroup)}) isn't a match for ${esc(r.bloodGroup)}, but sharing this request can still help.`:'Share this request with people who might be able to help.'}</div></div><button class="btn btn-ghost btn-block" id="share">${icon('share')}Share this request</button>`;
+  }
+  $('#share')?.addEventListener('click',async()=>{ try{ if(navigator.share) await navigator.share({title:'RaktSetu blood request',text:msg}); else { window.open(waLink('',msg).replace('wa.me/91','wa.me/'),'_blank'); } }catch(e){} });
+}
+async function vAlerts(){
+  const feed=await RS.feed(); const seen=+getLS(seenKey(),0);
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  B().innerHTML=`<h1 class="t">Your <em>alerts</em></h1><p class="muted small" style="margin-bottom:16px">Requests that match you, and news from Rotary.</p>
+  ${perm==='default'?`<div class="avail glass" style="margin-bottom:14px"><span class="qi" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(247,168,27,.16);color:var(--gold)">${icon('bell')}</span><div class="txt"><b>Get alerts on this phone</b><span>We'll notify you when your blood group is needed.</span></div><button class="btn btn-gold btn-sm" id="perm">Allow</button></div>`:''}
+  <div class="stack">${feed.length?feed.map(b=>`<a class="al glass ${b.createdAt>seen?'new':''}" ${b.kind==='request'?`href="#/req/${esc(b.requestId)}"`:''}>
+    <span class="ai ${b.kind==='announce'?'ann':''}">${b.kind==='request'?esc(b.bloodGroup):icon('megaphone')}</span>
+    <div class="tx"><b>${esc(b.title)}</b><p>${esc(b.body)}</p><time>${ago(b.createdAt)}${b.kind==='request'&&b.active===false?' · closed':''}</time></div></a>`).join(''):`<div class="glass empty">${icon('bell')}No alerts yet. We'll let you know when your blood group is needed.</div>`}</div>`;
+  $('#perm')?.addEventListener('click',askPermission);
+  setLS(seenKey(),String(Date.now())); updateDot();
+}
+async function vProfile(){
+  ME=await RS.me(); const st={roles:ME.roles.slice(),bloodGroup:ME.bloodGroup,gender:ME.gender||'M'};
+  B().innerHTML=`<h1 class="t">My <em>profile</em></h1><p class="muted small" style="margin-bottom:16px">Member since ${fmtDate(ME.createdAt)}</p>
+  ${memberCard(ME)}
+  <form class="form glass" id="f" style="padding:18px;margin-top:14px">
+    <label class="field"><span>Full name</span><input class="input" name="name" value="${esc(ME.name)}" required></label>
+    <div class="field"><span>I am a</span><div class="seg" id="rs"><button data-v="donor">Donor</button><button data-v="receiver">Receiver</button><button data-v="both">Both</button></div></div>
+    <div class="field"><span>Blood group</span><div class="groups" id="gp"></div></div>
+    <div class="row2"><label class="field"><span>Town / city</span><input class="input" name="city" value="${esc(ME.city)}" required></label><label class="field"><span>Area</span><input class="input" name="area" value="${esc(ME.area||'')}"></label></div>
+    <label class="field"><span>Last blood donation</span><input class="input" type="date" name="lastDonation" max="${new Date().toISOString().slice(0,10)}" value="${esc(ME.lastDonation||'')}"></label>
+    <div class="field"><span>Mobile (login)</span><input class="input" value="${esc(ME.mobile)}" disabled></div>
+    <button class="btn btn-primary btn-block" id="save">Save changes</button>
+  </form>
+  <div class="actions">
+    <button class="btn btn-ghost btn-block hide" id="inst">${icon('download')}Install RaktSetu on this phone</button>
+    <button class="btn btn-ghost btn-block" id="perm">${icon('bell')}Notification settings</button>
+    <button class="btn btn-block" id="out" style="color:var(--bad)">${icon('logout')}Sign out</button>
+  </div>
+  <p class="tiny faint" style="text-align:center;margin-top:16px">RaktSetu · an initiative of Rotary Club of Bhatagram, District 3170</p>`;
+  const rv=st.roles.length>1?'both':st.roles[0]; seg($('#rs'),rv,v=>st.roles=v==='both'?['donor','receiver']:[v]);
+  groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v);
+  $('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+    try{ME=await RS.updateMe({name:f.name.trim(),city:f.city.trim(),area:(f.area||'').trim(),lastDonation:f.lastDonation||'',roles:st.roles,bloodGroup:st.bloodGroup});toast('Profile saved','','ok');vProfile();}catch(err){toast('Could not save',err.message,'err');}};
+  $('#out').onclick=async()=>{await RS.logout();ME=null;location.hash='#/welcome';};
+  $('#perm').onclick=askPermission;
+  if(window._bip){ $('#inst').classList.remove('hide'); $('#inst').onclick=async()=>{window._bip.prompt();window._bip=null;$('#inst').classList.add('hide');}; }
+}
+
+/* ---------- notifications ---------- */
+async function askPermission(){
+  if(!('Notification' in window)){toast('Not supported here','Add RaktSetu to your home screen first, then try again.','err');return;}
+  if(Notification.permission==='denied'){toast('Notifications are blocked','Allow them in your browser settings for this site.','err');return;}
+  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(p==='granted'){toast('Alerts are on','We\'ll notify you when your blood group is needed.','ok');UI.sysNotify('RaktSetu alerts are on','You\'ll be notified when your blood group is needed.');}
+}
+let knownIds=null;
+async function checkFeed(){
+  if(!ME) return;
+  try{
+    const feed=await RS.feed(); const ids=new Set(feed.map(b=>b.id));
+    if(knownIds){ feed.filter(b=>!knownIds.has(b.id)).slice(0,3).forEach(b=>{ toast(b.title,b.body); UI.sysNotify(b.title,b.body,location.href.split('#')[0]+(b.requestId?'#/req/'+b.requestId:'#/alerts')); }); }
+    knownIds=ids; updateDot(feed);
+  }catch(e){}
+}
+async function updateDot(feed){
+  const d=$('#adot'); if(!d||!ME) return; try{ feed=feed||await RS.feed(); }catch(e){return;}
+  const n=feed.filter(b=>b.createdAt>+getLS(seenKey(),0)).length; d.textContent=n; d.classList.toggle('hide',!n);
+}
+
+/* ---------- boot ---------- */
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e;});
+window.addEventListener('hashchange',route);
+(async()=>{
+  ME=await RS.me(); await checkFeed(); await route(); UI.registerSW();
+  RS.subscribe(async()=>{ const was=ME&&ME.uid; ME=await RS.me(); if((ME&&ME.uid)!==was){ knownIds=null; route(); } await checkFeed();
+    const r=location.hash.replace(/^#\/?/,'').split('/')[0]; if(['home','live','alerts'].includes(r)) routes[r](); });
+  if(RS.LIVE) setInterval(checkFeed,60000);
+})();
+})();
+</script>
+</body>
+</html>

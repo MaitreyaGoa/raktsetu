@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RaktSetu admin</title>
+<meta name="claude:search" content="RaktSetu is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09060D">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/rs.css">
+<style>
+.shell{display:grid;min-height:100dvh}
+@media(min-width:1000px){.shell{grid-template-columns:260px 1fr}}
+aside{display:none;padding:22px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100dvh;flex-direction:column;gap:6px;background:rgba(10,5,10,.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+@media(min-width:1000px){aside{display:flex}}
+aside .brand{margin:0 6px 26px}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;font-weight:650;font-size:.93rem;color:var(--mute);text-decoration:none;transition:.2s;position:relative}
+.nv svg{width:19px;height:19px}
+.nv:hover{background:var(--glass);color:var(--ink)}
+.nv.on{background:linear-gradient(135deg,rgba(255,77,109,.2),rgba(255,77,109,.05));color:var(--ink);border:1px solid rgba(255,77,109,.3)}
+.nv .ct{margin-left:auto;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--gold);color:#2A1700}
+aside .foot{margin-top:auto;padding:14px;border-radius:18px;font-size:.8rem}
+aside .foot img{width:40px;height:40px;border-radius:50%;margin-bottom:8px}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:18px;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs .nv{padding:9px 13px;white-space:nowrap;font-size:.86rem}
+@media(min-width:1000px){.mtabs{display:none}}
+main{padding:calc(16px + env(safe-area-inset-top)) 16px 60px;min-width:0}
+@media(min-width:1000px){main{padding:34px 40px 60px}}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.hd h1{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.035em;line-height:1.05}
+.hd h1 em{font-family:var(--serif);font-weight:400}
+.hd .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+@media(min-width:1000px){.mtop{display:none}}
+
+/* bento */
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:1100px){.bento{grid-template-columns:repeat(4,1fr)}}
+.kpi{padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:6px;min-height:138px}
+.kpi .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);margin-bottom:auto}
+.kpi .ic svg{width:19px;height:19px}
+.kpi .n{font-size:2.4rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.kpi p{font-size:.84rem;color:var(--mute)}
+.kpi.gold{background:linear-gradient(150deg,rgba(247,168,27,.22),rgba(247,168,27,.04));border-color:rgba(247,168,27,.35)}
+.kpi.gold .ic{background:linear-gradient(135deg,#FFD27A,#F7A81B);color:#2A1700}
+.wide{grid-column:1/-1}
+@media(min-width:1100px){.w2{grid-column:span 2}.w3{grid-column:span 3}}
+.panel{padding:20px}
+.panel h3{font-size:1rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 a{font-size:.8rem;color:var(--rose);text-decoration:none}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:40px 1fr 34px;gap:10px;align-items:center;font-size:.86rem}
+.bar b{font-weight:800}
+.bar i{height:12px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.bar i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:9px;background:linear-gradient(90deg,#C3123F,#FF4D6D);transition:width 1s var(--ease)}
+.bar span{text-align:right;color:var(--mute)}
+.act{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.act:last-child{border-bottom:0}
+.act .tx{flex:1;min-width:0}
+.act b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act span{font-size:.76rem;color:var(--mute)}
+
+/* requests */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar .seg{flex:1;min-width:280px;max-width:520px}
+.search{position:relative;flex:1;min-width:200px;max-width:340px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--faint)}
+.search .input{padding-left:42px;min-height:48px}
+.rc{padding:20px;display:grid;gap:16px}
+.rc .r1{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rc .r1 .tx{flex:1;min-width:200px}
+.rc .r1 b{font-size:1.08rem;display:block}
+.rc .r1 span{font-size:.82rem;color:var(--mute)}
+.rc .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));padding:14px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.rc .grid div span{display:block;font-size:.72rem;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.rc .grid div b{font-size:.92rem;font-weight:650}
+.rc .grid a{color:var(--rose)}
+.rc .btns{display:flex;gap:8px;flex-wrap:wrap}
+.rc.pending{border-color:rgba(247,168,27,.4)}
+.resp-list{display:grid;gap:6px}
+.resp-list div{display:flex;gap:10px;align-items:center;font-size:.86rem;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.resp-list div .bg-badge{width:32px;height:32px;font-size:.74rem;border-radius:10px}
+.resp-list div span{flex:1}
+.resp-list a{color:var(--rose);font-weight:700;text-decoration:none;font-size:.8rem}
+
+/* members */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.025)}
+.tbl .nm b{display:block}
+.tbl .nm span{font-size:.76rem;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+.tbl .bg-badge{width:36px;height:36px;font-size:.8rem;border-radius:11px}
+.tbl .acts{display:flex;gap:6px}
+.tbl .acts a,.tbl .acts button{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line)}
+.tbl .acts svg{width:16px;height:16px}
+.tblwrap{overflow-x:auto;padding:6px}
+.paused td{opacity:.45}
+
+/* modal content */
+.aud{display:grid;gap:8px;margin:14px 0}
+.aud label{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.aud label:has(input:checked){border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.1)}
+.aud input{accent-color:var(--red);width:18px;height:18px}
+.aud .tx{flex:1}
+.aud b{display:block;font-size:.92rem}
+.aud span{font-size:.78rem;color:var(--mute)}
+.aud .c{font-weight:800;font-size:1.1rem}
+.pick{max-height:220px;overflow:auto;display:grid;gap:6px;margin-top:8px;padding-right:4px}
+.pick label{display:flex;gap:10px;align-items:center;font-size:.86rem;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.pick label span{flex:1}
+.pick input{accent-color:var(--red);width:17px;height:17px}
+.mfoot{display:flex;gap:10px;margin-top:18px}
+.mfoot .btn{flex:1}
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login .card{width:min(420px,100%);padding:30px}
+.login h1{font-size:1.8rem;letter-spacing:-.03em;margin:18px 0 6px}
+.login h1 em{font-family:var(--serif);font-weight:400}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="root"></div>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function(){
+const {icon,esc,$,$$,fmtDate,fmtShort,ago,dueLabel,urgTag,statusTag,telLink,waLink,toast,modal,seg}=UI;
+const R=$('#root'); let ADMIN=null; let D={users:[],requests:[],broadcasts:[]}; let tab='overview';
+const TABS=[['overview','grid','Overview'],['requests','drop','Requests'],['members','users','Members'],['broadcasts','megaphone','Broadcasts']];
+
+async function boot(){
+  ADMIN=await RS.admin.current();
+  if(!ADMIN) return loginView();
+  await reload(); shell();
+}
+function loginView(){
+  R.innerHTML=`<div class="login"><form class="card glass hl" id="f">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Admin console</small></div></a>
+    <h1>Rotary <em>admin</em></h1><p class="muted small" style="margin-bottom:20px">Verify requests, alert donors and manage members.</p>
+    ${RS.LIVE?'':`<div class="hint" style="padding:12px 14px;border-radius:14px;font-size:.82rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;margin-bottom:16px">Preview mode: use any email and the password <b>demo</b>.</div>`}
+    <div style="display:grid;gap:14px">
+      <label class="field"><span>Email</span><input class="input" name="email" type="email" value="${esc((RS.cfg.admins||[])[0]||'')}" required></label>
+      <label class="field"><span>Password</span><input class="input" name="pw" type="password" required></label>
+      <button class="btn btn-primary btn-block" id="go">Sign in</button>
+      <a class="small muted" href="index.html" style="text-align:center">← Back to RaktSetu</a>
+    </div></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;
+    try{await RS.admin.login(f.get('email'),f.get('pw'));boot();}catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;}};
+}
+async function reload(){
+  const [users,requests,broadcasts]=await Promise.all([RS.admin.users(),RS.admin.requests(),RS.admin.broadcasts()]);
+  D={users,requests,broadcasts};
+}
+const pendingN=()=>D.requests.filter(r=>r.status==='pending').length;
+function navHTML(cls){ return TABS.map(([k,i,l])=>`<a class="nv ${tab===k?'on':''}" href="#${k}" data-t="${k}">${icon(i)}${l}${k==='requests'&&pendingN()?`<span class="ct">${pendingN()}</span>`:''}</a>`).join(''); }
+function shell(){
+  tab=(location.hash.slice(1)||'overview').split('/')[0]; if(!TABS.some(t=>t[0]===tab)) tab='overview';
+  R.innerHTML=`<div class="shell">
+    <aside><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><div><b>Rakt<span>Setu</span></b><small>Admin console</small></div></a>
+      ${navHTML()}
+      <div class="foot glass"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><b style="display:block">Rotary Club of Bhatagram</b><span class="muted">${esc(ADMIN.email)}</span>
+      <div style="display:flex;gap:6px;margin-top:10px"><a class="btn btn-ghost btn-sm" href="app.html" target="_blank" style="flex:1">Open app</a><button class="btn btn-ghost btn-sm" id="lo" title="Sign out">${icon('logout')}</button></div></div>
+    </aside>
+    <main><div class="mtop"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><div><b>Rakt<span>Setu</span></b><small>Admin</small></div></a><button class="icon-btn" id="lo2" title="Sign out">${icon('logout')}</button></div>
+      <nav class="mtabs">${navHTML()}</nav><div id="pg"></div></main></div>`;
+  $('#lo').onclick=$('#lo2').onclick=async()=>{await RS.admin.logout();ADMIN=null;loginView();};
+  render();
+}
+function render(){
+  $$('.nv').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
+  ({overview:pOverview,requests:pRequests,members:pMembers,broadcasts:pBroadcasts})[tab]();
+}
+window.addEventListener('hashchange',()=>{ if(!ADMIN) return; tab=(location.hash.slice(1)||'overview').split('/')[0]; if(!TABS.some(t=>t[0]===tab)) tab='overview'; render(); window.scrollTo(0,0); });
+const head=(t,sub,right='')=>`<div class="hd"><div><span class="eyebrow">${sub}</span><h1 style="margin-top:8px">${t}</h1></div><div class="r">${UI.previewBadge()}${right}</div></div>`;
+
+/* ---------- overview ---------- */
+function pOverview(){
+  const s=RS.computeStats(D.users,D.requests); const max=Math.max(1,...Object.values(s.byGroup));
+  const recent=D.requests.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
+  $('#pg').innerHTML=head(`Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, <em>Rotarian.</em>`,'Overview',`<button class="btn btn-primary btn-sm" id="ann">${icon('megaphone')}Announcement</button>`)+`
+  <div class="bento">
+    <a class="kpi glass gold" href="#requests"><span class="ic">${icon('clock')}</span><div class="n">${s.pending}</div><p>Awaiting verification</p></a>
+    <a class="kpi glass" href="#requests"><span class="ic" style="color:var(--ok)">${icon('pulse')}</span><div class="n">${s.live}</div><p>Live requests</p></a>
+    <a class="kpi glass" href="#members"><span class="ic" style="color:var(--rose)">${icon('users')}</span><div class="n">${s.donors}</div><p>Donors · ${s.members} members</p></a>
+    <div class="kpi glass"><span class="ic" style="color:#BFD3FF">${icon('check')}</span><div class="n">${s.fulfilled}</div><p>Fulfilled · ${s.units} units</p></div>
+    <div class="panel glass w2 wide"><h3>Donors by blood group <a href="#members">View members</a></h3><div class="bars">${RS.GROUPS.map(g=>`<div class="bar"><b>${g}</b><i style="--w:${Math.round(s.byGroup[g]/max*100)}%"></i><span>${s.byGroup[g]}</span></div>`).join('')}</div></div>
+    <div class="panel glass w2 wide"><h3>Latest requests <a href="#requests">All requests</a></h3>${recent.map(r=>`<a class="act" href="#requests"><span class="bg-badge sm">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.patient)} · ${esc(r.units)} unit${r.units>1?'s':''}</b><span>${esc(r.hospital)} · ${ago(r.createdAt)}</span></div>${statusTag(r.status)}</a>`).join('')||'<div class="empty">No requests yet.</div>'}</div>
+  </div>
+  ${RS.LIVE?'':`<p class="tiny faint" style="margin-top:22px">Preview mode: demo data lives only in this browser. <button class="small" id="reset" style="color:var(--rose);font-weight:700">Reset demo data</button></p>`}`;
+  $('#ann').onclick=announceModal;
+  $('#reset')?.addEventListener('click',async()=>{await RS.admin.resetDemo();await reload();render();toast('Demo data reset','','ok');});
+}
+
+/* ---------- requests ---------- */
+let rFilter='pending', rQ='';
+function pRequests(){
+  $('#pg').innerHTML=head('Blood <em>requests</em>','Verify &amp; notify')+`
+  <div class="toolbar"><div class="seg" id="rf"><button data-v="pending">Pending${pendingN()?' · '+pendingN():''}</button><button data-v="approved">Live</button><button data-v="closed">Closed</button><button data-v="all">All</button></div>
+  <div class="search">${icon('search')}<input class="input" id="rq" placeholder="Search patient, hospital, group…" value="${esc(rQ)}"></div></div>
+  <div class="stack" id="rl" style="display:grid;gap:14px"></div>`;
+  seg($('#rf'),rFilter,v=>{rFilter=v;drawReqs();}); $('#rq').oninput=e=>{rQ=e.target.value;drawReqs();}; drawReqs();
+}
+async function drawReqs(){
+  let list=D.requests.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  if(rFilter==='closed') list=list.filter(r=>['fulfilled','closed','rejected'].includes(r.status)); else if(rFilter!=='all') list=list.filter(r=>r.status===rFilter);
+  const q=rQ.trim().toLowerCase(); if(q) list=list.filter(r=>[r.patient,r.hospital,r.city,r.bloodGroup,r.byName,r.contactName].join(' ').toLowerCase().includes(q));
+  const el=$('#rl'); if(!list.length){el.innerHTML=`<div class="glass empty">${icon('check')}${rFilter==='pending'?'All caught up. No requests waiting.':'Nothing here.'}</div>`;return;}
+  el.innerHTML=list.slice(0,60).map(r=>`<article class="rc glass ${r.status}" data-id="${esc(r.id)}">
+    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.units)} unit${r.units>1?'s':''} ${esc(r.component||'Whole blood')} · ${esc(r.patient)}</b><span>Raised ${ago(r.createdAt)} by ${esc(r.byName||'—')} ${r.byCode?`(${esc(r.byCode)})`:''}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${statusTag(r.status)}${urgTag(r.urgency)}</div></div>
+    <div class="grid"><div><span>Hospital</span><b>${esc(r.hospital)}</b></div><div><span>Town</span><b>${esc(r.city)}</b></div><div><span>Needed by</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></div>
+      <div><span>Contact</span><b>${esc(r.contactName)} · <a href="${telLink(r.contactPhone)}">${esc(r.contactPhone)}</a></b></div>${r.note?`<div style="grid-column:1/-1"><span>Note</span><b>${esc(r.note)}</b></div>`:''}${r.reason?`<div style="grid-column:1/-1"><span>Admin note</span><b>${esc(r.reason)}</b></div>`:''}</div>
+    ${r.status==='approved'?`<div class="resp-list" data-resp="${esc(r.id)}"></div>`:''}
+    <div class="btns">${r.status==='pending'?`<button class="btn btn-primary btn-sm" data-a="approve">${icon('check')}Approve &amp; notify</button><button class="btn btn-ghost btn-sm" data-a="reject">${icon('x')}Reject</button>`:''}
+      ${r.status==='approved'?`<button class="btn btn-ok btn-sm" data-a="fulfilled">${icon('check')}Mark fulfilled</button><button class="btn btn-ghost btn-sm" data-a="renotify">${icon('bell')}Notify more donors</button><button class="btn btn-ghost btn-sm" data-a="closed">Close</button>`:''}
+      <a class="btn btn-ghost btn-sm" href="${telLink(r.contactPhone)}">${icon('phone')}Call</a><a class="btn btn-ghost btn-sm" href="${waLink(r.contactPhone,'Hello from RaktSetu (Rotary). We are verifying your blood request for '+r.patient+'.')}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a></div>
+  </article>`).join('');
+  $$('[data-a]',el).forEach(b=>b.onclick=()=>{const id=b.closest('[data-id]').dataset.id;const r=D.requests.find(x=>x.id===id);const a=b.dataset.a;
+    if(a==='approve'||a==='renotify') notifyModal(r,a==='renotify'); else if(a==='reject') rejectModal(r); else setStatus(r,a);});
+  for(const box of $$('[data-resp]',el)){ const rs=await RS.admin.responses(box.dataset.resp);
+    box.innerHTML=`<p class="tiny faint" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">${rs.length} donor${rs.length===1?'':'s'} responded</p>`+rs.map(d=>`<div><span class="bg-badge">${esc(d.bloodGroup)}</span><span><b>${esc(d.name)}</b> · ${esc(d.city||'')} · ${ago(d.at)}</span><a href="${telLink(d.mobile)}">Call</a></div>`).join(''); }
+}
+async function setStatus(r,s){ await RS.admin.setStatus(r.id,s); await reload(); toast(s==='fulfilled'?'Marked fulfilled':'Request closed','Alerts for this request have stopped.','ok'); render(); }
+function rejectModal(r){
+  modal(`<h3>Reject this request?</h3><p class="muted small">The requester will see your note.</p>
+  <label class="field" style="margin-top:14px"><span>Reason (optional)</span><textarea class="input" id="why" placeholder="e.g. Could not verify with the hospital. Please call us."></textarea></label>
+  <div class="mfoot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ok">Reject</button></div>`,(m,close)=>{
+    $('#ok',m).onclick=async()=>{await RS.admin.reject(r.id,$('#why',m).value.trim());close();await reload();render();toast('Request rejected','','ok');};});
+}
+function notifyModal(r,again){
+  const where=String(r.hospital).toLowerCase().includes(String(r.city).toLowerCase())?r.hospital:r.hospital+', '+r.city;
+  const groups=RS.donorsFor(r.bloodGroup); const users=D.users.filter(u=>u.active!==false);
+  const st={audience:'matching',cityOnly:false,uids:new Set()};
+  const count=()=>RS.audienceCount(users,{audience:st.audience,groups,city:st.cityOnly?r.city:'',uids:[...st.uids]})+(st.audience==='none'?0:0);
+  const total=()=>{ const base=users.filter(u=>RS.relevant({audience:st.audience,groups,city:st.cityOnly?r.city:'',uids:[...st.uids]},u)); return base.length; };
+  const cands=users.filter(u=>(u.roles||[]).includes('donor')&&groups.includes(u.bloodGroup)).sort((a,b)=>(b.city===r.city)-(a.city===r.city));
+  modal(`<h3>${again?'Notify more donors':'Approve &amp; notify'}</h3><p class="muted small">${esc(r.bloodGroup)} ${esc(r.component||'')} · ${esc(r.units)} unit(s) · ${esc(where)}</p>
+    <div class="aud">
+      <label><input type="radio" name="au" value="matching" checked><div class="tx"><b>Matching donors</b><span>${groups.join(', ')} donors who are available</span></div><span class="c" data-c="matching"></span></label>
+      <label><input type="radio" name="au" value="donors"><div class="tx"><b>All donors</b><span>Every registered donor</span></div><span class="c" data-c="donors"></span></label>
+      <label><input type="radio" name="au" value="receivers"><div class="tx"><b>All receivers</b><span>Members registered to receive</span></div><span class="c" data-c="receivers"></span></label>
+      <label><input type="radio" name="au" value="all"><div class="tx"><b>Everyone</b><span>All active members</span></div><span class="c" data-c="all"></span></label>
+      <label><input type="radio" name="au" value="none"><div class="tx"><b>Only people I pick</b><span>Choose donors below</span></div></label>
+    </div>
+    <label class="check" style="margin-bottom:10px"><input type="checkbox" id="co"> Only members in ${esc(r.city)}</label>
+    <details><summary class="small" style="cursor:pointer;font-weight:700;color:var(--rose)">Hand-pick donors (${cands.length} matching)</summary>
+      <div class="pick">${cands.map(u=>{const el=RS.nextEligible(u);const ok=!el||el<=Date.now();return `<label><input type="checkbox" value="${esc(u.uid)}"><span><b>${esc(u.name)}</b> · ${esc(u.bloodGroup)} · ${esc(u.city)}</span><span class="tiny ${ok?'':'faint'}" style="flex:none">${u.available===false?'paused':ok?'eligible':'rests till '+fmtShort(el)}</span></label>`;}).join('')||'<p class="small muted">No matching donors registered yet.</p>'}</div></details>
+    <label class="field" style="margin-top:14px"><span>Alert title</span><input class="input" id="tt" value="${esc(`${r.bloodGroup} ${r.component||'blood'} needed · ${r.hospital}`)}"></label>
+    <label class="field" style="margin-top:10px"><span>Message</span><textarea class="input" id="bd">${esc(`${r.units} unit(s) needed by ${fmtShort(r.neededBy)} at ${where}. Open RaktSetu and tap "I can donate" if you can help.`)}</textarea></label>
+    <div class="mfoot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="send">${icon('send')}<span id="sl"></span></button></div>`,(m,close)=>{
+      const upd=()=>{ $$('[data-c]',m).forEach(c=>c.textContent=users.filter(u=>RS.relevant({audience:c.dataset.c,groups,city:st.cityOnly?r.city:'',uids:[]},u)).length);
+        const n=total(); $('#sl',m).textContent=(again?'Notify ':'Approve & notify ')+n+(n===1?' person':' people'); };
+      $$('[name=au]',m).forEach(x=>x.onchange=()=>{st.audience=x.value;upd();});
+      $('#co',m).onchange=e=>{st.cityOnly=e.target.checked;upd();};
+      $$('.pick input',m).forEach(x=>x.onchange=()=>{x.checked?st.uids.add(x.value):st.uids.delete(x.value);upd();});
+      upd();
+      $('#send',m).onclick=async()=>{const b=$('#send',m);b.disabled=true;
+        const a={audience:st.audience,city:st.cityOnly?r.city:'',uids:[...st.uids],groups,title:$('#tt',m).value.trim(),body:$('#bd',m).value.trim()};
+        try{ again?await RS.admin.renotify(r.id,a):await RS.admin.approve(r.id,a); close(); await reload(); render(); toast(again?'Alert sent':'Approved and live',`${total()} member(s) notified in the app.`,'ok'); }
+        catch(err){toast('Could not send',err.message,'err');b.disabled=false;}};
+    });
+}
+
+/* ---------- members ---------- */
+let mQ='', mG='', mR='';
+function pMembers(){
+  $('#pg').innerHTML=head('Members','Donors &amp; receivers',`<button class="btn btn-ghost btn-sm" id="csv">${icon('download')}Export CSV</button>`)+`
+  <div class="toolbar"><div class="search">${icon('search')}<input class="input" id="mq" placeholder="Search name, mobile, ID, town…" value="${esc(mQ)}"></div>
+  <select class="input" id="mg" style="max-width:150px;min-height:48px"><option value="">All groups</option>${RS.GROUPS.map(g=>`<option ${mG===g?'selected':''}>${g}</option>`).join('')}</select>
+  <select class="input" id="mr" style="max-width:160px;min-height:48px"><option value="">All roles</option><option value="donor" ${mR==='donor'?'selected':''}>Donors</option><option value="receiver" ${mR==='receiver'?'selected':''}>Receivers</option></select></div>
+  <div class="glass tblwrap"><table class="tbl"><thead><tr><th></th><th>Member</th><th>Role</th><th>Town</th><th>Mobile</th><th>Donation</th><th>Status</th><th></th></tr></thead><tbody id="mt"></tbody></table></div>`;
+  $('#mq').oninput=e=>{mQ=e.target.value;drawMembers();}; $('#mg').onchange=e=>{mG=e.target.value;drawMembers();}; $('#mr').onchange=e=>{mR=e.target.value;drawMembers();};
+  $('#csv').onclick=exportCSV; drawMembers();
+}
+function filtered(){
+  const q=mQ.trim().toLowerCase();
+  return D.users.filter(u=>(!mG||u.bloodGroup===mG)&&(!mR||(u.roles||[]).includes(mR))&&(!q||[u.name,u.mobile,u.code,u.city,u.area].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);
+}
+function drawMembers(){
+  const list=filtered();
+  $('#mt').innerHTML=list.slice(0,300).map(u=>{const el=RS.nextEligible(u);const ok=!el||el<=Date.now();return `<tr class="${u.active===false?'paused':''}">
+    <td><span class="bg-badge">${esc(u.bloodGroup)}</span></td><td class="nm"><b>${esc(u.name)}</b><span>${esc(u.code)}</span></td>
+    <td>${(u.roles||[]).map(r=>`<span class="chip" style="margin:2px">${r==='donor'?'Donor':'Receiver'}</span>`).join('')}</td><td>${esc(u.city)}${u.area?`<br><span class="tiny faint">${esc(u.area)}</span>`:''}</td>
+    <td style="white-space:nowrap">${esc(u.mobile)}</td>
+    <td style="white-space:nowrap">${(u.roles||[]).includes('donor')?(u.lastDonation?fmtShort(u.lastDonation):'—')+`<br><span class="tiny ${ok?'':'faint'}" style="color:${ok?'var(--ok)':''}">${ok?'Eligible':'Rests till '+fmtShort(el)}</span>`:'—'}</td>
+    <td>${u.active===false?'<span class="chip st-closed">Paused</span>':(u.roles||[]).includes('donor')&&u.available===false?'<span class="chip st-pending">Not available</span>':'<span class="chip st-approved">Active</span>'}</td>
+    <td><div class="acts"><a href="${telLink(u.mobile)}" title="Call">${icon('phone')}</a><a href="${waLink(u.mobile)}" target="_blank" rel="noopener" title="WhatsApp" style="color:#4ADE80">${icon('wa')}</a><button data-u="${esc(u.uid)}" title="${u.active===false?'Reactivate':'Pause account'}">${icon(u.active===false?'refresh':'x')}</button></div></td></tr>`;}).join('')||`<tr><td colspan="8" class="empty">No members match.</td></tr>`;
+  $$('[data-u]').forEach(b=>b.onclick=async()=>{const u=D.users.find(x=>x.uid===b.dataset.u);const act=u.active===false;
+    if(!act&&!(await UI.ask('Pause '+u.name+'\'s account?','They won\'t get alerts or be able to sign in. You can reactivate it any time.','Pause account'))) return;
+    await RS.admin.setUser(u.uid,{active:act}); await reload(); drawMembers(); toast(act?'Account reactivated':'Account paused',u.name,'ok');});
+}
+function exportCSV(){
+  const cols=['code','name','mobile','bloodGroup','roles','gender','age','city','area','lastDonation','available','active','createdAt'];
+  const rows=[cols.join(',')].concat(filtered().map(u=>cols.map(c=>{let v=u[c];if(c==='roles')v=(v||[]).join('+');if(c==='createdAt')v=new Date(v).toISOString().slice(0,10);return `"${String(v??'').replace(/"/g,'""')}"`;}).join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'})); a.download='raktsetu-members-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
+
+/* ---------- broadcasts ---------- */
+function pBroadcasts(){
+  const aud={matching:'Matching donors',donors:'All donors',receivers:'All receivers',all:'Everyone',none:'Hand-picked'};
+  $('#pg').innerHTML=head('Broadcasts','Alerts sent',`<button class="btn btn-primary btn-sm" id="ann">${icon('megaphone')}New announcement</button>`)+`
+  <div style="display:grid;gap:12px">${D.broadcasts.map(b=>{const n=D.users.filter(u=>u.active!==false&&RS.relevant(b,u)).length;return `<div class="glass" style="padding:16px 18px;display:flex;gap:14px;align-items:center">
+    <span class="${b.kind==='request'?'bg-badge sm':'icon-btn'}" style="${b.kind==='request'?'':'background:linear-gradient(135deg,#FFD27A,#F7A81B);color:#2A1700;border:0'}">${b.kind==='request'?esc(b.bloodGroup):icon('megaphone')}</span>
+    <div style="flex:1;min-width:0"><b style="display:block">${esc(b.title)}</b><span class="small muted">${esc(b.body)}</span><div class="tiny faint" style="margin-top:6px">${ago(b.createdAt)} · ${aud[b.audience]||b.audience}${b.city?' in '+esc(b.city):''}${b.uids&&b.uids.length?' + '+b.uids.length+' picked':''} · reaches ${n}</div></div>
+    ${b.kind==='request'?(b.active===false?'<span class="chip st-closed">Closed</span>':'<span class="chip st-approved">Live</span>'):''}</div>`;}).join('')||`<div class="glass empty">${icon('megaphone')}Nothing sent yet.</div>`}</div>`;
+  $('#ann').onclick=announceModal;
+}
+function announceModal(){
+  modal(`<h3>New announcement</h3><p class="muted small">For blood donation camps, thank-you notes or urgent appeals.</p>
+  <div style="display:grid;gap:12px;margin-top:16px">
+    <label class="field"><span>Title</span><input class="input" id="t" placeholder="Blood donation camp · Sunday 9 AM"></label>
+    <label class="field"><span>Message</span><textarea class="input" id="b" placeholder="Where, when and what to bring"></textarea></label>
+    <label class="field"><span>Send to</span><select class="input" id="a"><option value="all">Everyone</option><option value="donors">All donors</option><option value="receivers">All receivers</option></select></label>
+    <label class="field"><span>Only in town (optional)</span><input class="input" id="c" placeholder="e.g. Bicholim"></label>
+  </div><div class="mfoot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ok">${icon('send')}Send</button></div>`,(m,close)=>{
+    $('#ok',m).onclick=async()=>{const t=$('#t',m).value.trim(),b=$('#b',m).value.trim();if(!t){toast('Add a title','','err');return;}
+      await RS.admin.announce({title:t,body:b,audience:$('#a',m).value,city:$('#c',m).value.trim()});close();await reload();render();toast('Announcement sent','Members will see it in their alerts.','ok');};});
+}
+
+RS.subscribe(async()=>{ if(!ADMIN) return; const before=pendingN(); await reload(); if(pendingN()>before){ toast('New blood request','A request is waiting for verification.'); UI.sysNotify('New RaktSetu request','A blood request is waiting for verification.'); }
+  $$('.nv[data-t=requests]').forEach(a=>{const c=a.querySelector('.ct');const n=pendingN(); if(n){ if(c) c.textContent=n; else a.insertAdjacentHTML('beforeend',`<span class="ct">${n}</span>`);} else c&&c.remove();});
+  if(!document.querySelector('.modal-wrap')) render(); });
+if(RS.LIVE) setInterval(async()=>{ if(ADMIN){ const before=pendingN(); await reload(); if(pendingN()>before){toast('New blood request','A request is waiting for verification.');} if(!document.querySelector('.modal-wrap')) render(); } },45000);
+boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+rules_version = '2';
+// RaktSetu security rules. Paste into Firebase → Firestore → Rules → Publish.
+// Keep the admin email list in sync with js/config.js.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email in ['rcbhatagram@gmail.com']; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function activeMember() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().active == true; }
+
+    // Members: each person reads/edits their own profile; admins see everyone.
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid && request.resource.data.active == true
+        && request.resource.data.bloodGroup in ['A+','A-','B+','B-','O+','O-','AB+','AB-'];
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid','code','mobile','active','createdAt']));
+      allow delete: if isAdmin();
+    }
+
+    // Blood requests: members raise them (pending); admins approve.
+    // Signed-in members can read live (approved) requests; owners read their own.
+    match /requests/{id} {
+      allow create: if activeMember() && request.resource.data.by == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.units is int
+        && request.resource.data.units > 0 && request.resource.data.units <= 20;
+      allow read: if isAdmin() || (activeMember() && (resource.data.status == 'approved' || resource.data.by == request.auth.uid));
+      allow update: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','closedAt'])
+        && request.resource.data.status in ['fulfilled','closed']);
+      allow delete: if isAdmin();
+
+      // "I can donate": a donor writes their own response; the requester and admins read them.
+      match /responses/{uid} {
+        allow create, update: if activeMember() && request.auth.uid == uid
+          && get(/databases/$(database)/documents/requests/$(id)).data.status == 'approved';
+        allow read: if isAdmin() || (signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/requests/$(id)).data.by == request.auth.uid));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Alerts and announcements: no personal details, readable by anyone (landing page shows live ones).
+    match /broadcasts/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Public counters for the landing page.
+    match /meta/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

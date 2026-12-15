@@ -1,0 +1,72 @@
+# RaktSetu · Rotary's blood donor network
+
+"Rakt Setu" means *blood bridge*. RaktSetu connects voluntary blood donors with patients who need blood across **Rotary District 3170**. An initiative of **Rotary Club of Bhatagram**.
+
+Static site (HTML + vanilla JS) for GitHub Pages, with Firebase (Auth + Firestore) as the backend. Built to become a PWA and then an Android app.
+
+```
+index.html            public landing page (live stats, live requests, compatibility checker, FAQ)
+app.html              member app: register · sign in · home · request blood · request detail · alerts · profile
+admin.html            admin console: overview · verify & notify · members (CSV export) · broadcasts
+css/rs.css            design system (midnight wine glass, Rotary Gold accents)
+js/config.js          ← the only file to edit: Firebase keys, admin emails, helpline
+js/store.js           data layer: PREVIEW (this browser only) or LIVE (Firebase)
+js/ui.js              icons, toasts, dialogs, notification helpers
+firestore.rules       paste into Firebase → Firestore → Rules → Publish
+manifest.webmanifest  PWA manifest     sw.js  service worker (offline shell, notification taps)
+assets/               RaktSetu logo + icons, club logo, self-hosted fonts
+```
+
+## How it works
+
+1. **Register** as Donor, Receiver or Both (mobile number + password). Each member gets an ID like `RS-7KQ2MX` and a member card.
+2. **Request blood**: patient, blood group, component, units, needed-by date, urgency, hospital, town, contact.
+3. **Admin verifies** the request (Pending tab), then **Approve & notify**: matching donors (red-cell compatible, available), all donors, all receivers, everyone, or hand-picked donors, optionally only in the patient's town.
+4. Members see the alert in **Alerts** (and as a phone notification when allowed). Donors tap **I can donate**; their name and number go to the family, who see them on the request page with Call / WhatsApp buttons.
+5. Family or admin marks it **Fulfilled**; alerts stop.
+
+Donor eligibility: last donation + 90 days (men) / 120 days (women) is shown as a countdown.
+
+## Preview mode (now)
+
+With `firebase.apiKey` empty, everything runs on demo data saved in your own browser. Open `app.html` in one tab and `admin.html` in another: a request raised in the app appears in admin, and approving it pops an alert back in the app.
+
+- Demo member: **9999999999 / demo123**
+- Admin: any email, password **demo**
+- Admin → Overview → *Reset demo data* restores the demo.
+
+## Deploy on GitHub Pages
+
+Repo **Settings → Pages → Deploy from a branch → `main` / root**. Live at `https://maitreyagoa.github.io/raktsetu/`. For a custom domain later: add a `CNAME` file containing the domain, then point DNS to GitHub Pages (4 `A` records `185.199.108–111.153`, `www` CNAME → `maitreyagoa.github.io`).
+
+## Go live with Firebase (about 15 minutes)
+
+Use a **separate Firebase project** (not the club website's), because Firestore rules are per project.
+
+1. console.firebase.google.com → **Add project** → `raktsetu`.
+2. **Firestore Database → Create** → location `asia-south1 (Mumbai)`, production mode.
+3. **Authentication → Get started → Email/Password: enable.** (Members sign up themselves; their login is stored as `<mobile>@members.raktsetu.app`, no email is sent.)
+   - Users tab → **Add user** `rcbhatagram@gmail.com` with a strong password (the admin).
+   - Settings → Authorized domains → add `maitreyagoa.github.io` (and your domain later).
+4. **Firestore → Rules** → paste `firestore.rules` → Publish.
+5. **Project settings → Your apps → Web** → register → copy the six `firebaseConfig` values into `js/config.js` → commit.
+6. Open `admin.html`, sign in, and approve a test request. To add more admins, add their emails in both `js/config.js` and `firestore.rules`.
+
+**Password reset:** Firebase console → Authentication → find `<mobile>@members.raktsetu.app` → Reset password / delete and ask the member to re-register.
+
+## Notifications: today vs PWA phase
+
+- **Today:** alerts appear in the app's Alerts tab with a red badge, an in-app pop-up, and a phone notification while RaktSetu is open (after the member taps *Allow*).
+- **PWA / Android phase:** true background push to the home screen (app closed) needs Firebase Cloud Messaging plus a small Cloud Function that fires when admin approves. That requires the Firebase Blaze (pay-as-you-go) plan, usually free at this scale. The data model (`broadcasts` with audience targeting) is already built for it.
+
+## Data model (Firestore)
+
+| Collection | What |
+|---|---|
+| `users/{uid}` | code, name, mobile, gender, age, bloodGroup, roles[], city, area, lastDonation, available, active |
+| `requests/{id}` | patient, bloodGroup, component, units, neededBy, urgency, hospital, city, contact, note, status (`pending → approved → fulfilled/closed`, or `rejected`), by |
+| `requests/{id}/responses/{uid}` | donors who tapped "I can donate" |
+| `broadcasts/{id}` | alerts/announcements: audience (`matching`/`donors`/`receivers`/`all`/`none`), groups[], city, uids[] |
+| `meta/stats` | public counters for the landing page |
+
+Blood donation in India is voluntary and unpaid. RaktSetu connects people; it is not a blood bank.
