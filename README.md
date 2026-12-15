@@ -27,7 +27,11 @@ assets/               RaktSetu logo + icons, club logo, self-hosted fonts
 
 Donor eligibility: last donation + 90 days (men) / 120 days (women) is shown as a countdown.
 
-## Preview mode (now)
+## Live (since 16 Dec 2026)
+
+Firebase project **rotary-blood-bank-goa** (Firestore in asia-south1 Mumbai, Email/Password auth, rules from `firestore.rules`, authorised domains rcbloodbank.com + www). Keys are in `js/config.js`. The admin is `rcbhatagram@gmail.com`: first time, open `/admin.html` → **First time? Set up admin**, choose a password, tap the link in the verification email, then sign in. **Forgot password?** on the same screen sends a reset link. Admin access requires the email to be verified.
+
+## Preview mode (no Firebase keys)
 
 With `firebase.apiKey` empty, everything runs on demo data saved in your own browser. Open `app.html` in one tab and `admin.html` in another: a request raised in the app appears in admin, and approving it pops an alert back in the app.
 

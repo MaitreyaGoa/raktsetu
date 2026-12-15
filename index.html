@@ -493,6 +493,7 @@ footer ul a:hover{color:var(--ink)}
   async function load(){
     try{
       const s=await RS.publicStats();
+      const strip=document.querySelector('.stats')?.closest('section'); if(strip) strip.style.display=(s.donors||0)<10?'none':'';
       $$('[data-k]').forEach(el=>countUp(el,s[el.dataset.k]||0));
     }catch(e){}
     try{

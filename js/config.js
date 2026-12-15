@@ -22,12 +22,12 @@ window.RS_CONFIG = {
   admins: ["rcbhatagram@gmail.com"],
 
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCvFg8CyJy23oOvtyc71ttUK_Iu3E57dxA",
+    authDomain: "rotary-blood-bank-goa.firebaseapp.com",
+    projectId: "rotary-blood-bank-goa",
+    storageBucket: "rotary-blood-bank-goa.firebasestorage.app",
+    messagingSenderId: "555128936916",
+    appId: "1:555128936916:web:9bb5d56ed7f6da30871e41"
   },
 
   // Members sign in with mobile number + password. Firebase stores them as

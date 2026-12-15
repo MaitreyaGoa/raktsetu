@@ -61,7 +61,7 @@
 
   /* ---------------- PREVIEW backend (localStorage) ---------------- */
   function localBackend() {
-    const KEY = 'rs_db_v1', SKEY = 'rs_session', AKEY = 'rs_admin';
+    const KEY = 'rs_db_v2', SKEY = 'rs_session', AKEY = 'rs_admin';
     let mem = null; const subs = new Set();
     const ls = {
       get(k) { try { return localStorage.getItem(k); } catch (e) { return ls._m[k] ?? null; } },
@@ -210,7 +210,7 @@
         const cred = await auth.createUserWithEmailAndPassword(email(m), p.password);
         const u = { uid: cred.user.uid, code: newCode(), name: p.name.trim(), mobile: m, gender: p.gender, age: +p.age || null, bloodGroup: p.bloodGroup,
           roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '', available: p.roles.includes('donor'), active: true, createdAt: now() };
-        await db.collection('users').doc(u.uid).set(u); emit(); return u;
+        await db.collection('users').doc(u.uid).set(u); return u;
       }),
       login: guard(async (mobile, pw) => {
         const { auth, db } = await fb(); const c = await auth.signInWithEmailAndPassword(email(mobile), pw);
@@ -241,9 +241,20 @@
       async publicStats() { const { db } = await fb(); try { const s = await db.collection('meta').doc('stats').get(); return s.exists ? s.data() : computeStats([], []); } catch (e) { return computeStats([], []); } },
       async publicLive() { const { db } = await fb(); try { return docs(await db.collection('broadcasts').where('active', '==', true).limit(30).get()).filter(b => b.kind === 'request').sort((a, b) => b.createdAt - a.createdAt); } catch (e) { return []; } },
       admin: {
-        login: guard(async (em, pw) => { const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.'); await auth.signInWithEmailAndPassword(em, pw); return { email: em }; }),
+        login: guard(async (em, pw) => {
+          const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.');
+          const c = await auth.signInWithEmailAndPassword(em.trim(), pw);
+          if (!c.user.emailVerified) { await c.user.sendEmailVerification().catch(() => {}); await auth.signOut(); throw new Error('Please verify this email first. We have sent a verification link to ' + em + ' (check spam too), then sign in again.'); }
+          await c.user.getIdToken(true); return { email: em };
+        }),
+        setup: guard(async (em, pw) => {
+          const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.');
+          const c = await auth.createUserWithEmailAndPassword(em.trim(), pw);
+          await c.user.sendEmailVerification(); await auth.signOut(); return true;
+        }),
+        resetPassword: guard(async em => { const { auth } = await fb(); if (!isAdminEmail(em)) throw new Error('This email is not on the admin list.'); await auth.sendPasswordResetEmail(em.trim()); return true; }),
         async logout() { const { auth } = await fb(); await auth.signOut(); },
-        async current() { const { auth } = await fb(); const u = auth.currentUser; return u && isAdminEmail(u.email) ? { email: u.email } : null; },
+        async current() { const { auth } = await fb(); const u = auth.currentUser; return u && u.emailVerified && isAdminEmail(u.email) ? { email: u.email } : null; },
         async users() { const { db } = await fb(); return docs(await db.collection('users').get()).map(u => ({ ...u, uid: u.uid || u.id })); },
         async requests() { const { db } = await fb(); return docs(await db.collection('requests').get()).sort((a, b) => b.createdAt - a.createdAt); },
         async broadcasts() { const { db } = await fb(); return docs(await db.collection('broadcasts').orderBy('createdAt', 'desc').limit(100).get()); },
@@ -270,39 +281,8 @@
     return api;
   }
 
-  /* ---------------- demo seed ---------------- */
-  function seed() {
-    const first = ['Aarav', 'Rohan', 'Siddhesh', 'Pranav', 'Vishal', 'Nikhil', 'Sanket', 'Omkar', 'Kunal', 'Rahul', 'Aditya', 'Shubham', 'Neha', 'Pooja', 'Sneha', 'Ankita', 'Rutuja', 'Shruti', 'Prachi', 'Sanjana', 'Joel', 'Ryan', 'Clinton', 'Melissa', 'Sarah', 'Faisal', 'Imran', 'Ayesha'];
-    const last = ['Naik', 'Gaonkar', 'Kamat', 'Prabhu', 'Parab', 'Sawant', 'Malik', 'Desai', 'Gawas', 'Shirodkar', 'Pereira', 'Fernandes', 'Dsouza', 'Rodrigues', 'Shaikh', 'Kerkar', 'Velip', 'Mandrekar', 'Halarnkar', 'Salgaonkar'];
-    const cities = ['Bicholim', 'Bicholim', 'Bicholim', 'Mapusa', 'Panaji', 'Ponda', 'Margao', 'Sanquelim', 'Valpoi', 'Pernem', 'Vasco', 'Belagavi'];
-    const wg = ['O+', 'O+', 'O+', 'B+', 'B+', 'B+', 'A+', 'A+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
-    let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; const pick = a => a[Math.floor(rnd() * a.length)];
-    const t = now(); const users = [];
-    users.push({ uid: 'demo', code: 'RS-D3MO17', name: 'Demo Member', mobile: '9999999999', password: 'demo123', gender: 'M', age: 32, bloodGroup: 'B+', roles: ['donor', 'receiver'], city: 'Bicholim', area: 'Bordem', lastDonation: new Date(t - 120 * DAY).toISOString().slice(0, 10), available: true, active: true, createdAt: t - 40 * DAY });
-    for (let i = 0; i < 64; i++) {
-      const f = pick(first), g = ['Neha', 'Pooja', 'Sneha', 'Ankita', 'Rutuja', 'Shruti', 'Prachi', 'Sanjana', 'Melissa', 'Sarah', 'Ayesha'].includes(f) ? 'F' : 'M';
-      const roles = rnd() < .82 ? (rnd() < .3 ? ['donor', 'receiver'] : ['donor']) : ['receiver'];
-      users.push({ uid: 'u' + i, code: newCode(), name: f + ' ' + pick(last), mobile: '9' + String(Math.floor(rnd() * 1e9)).padStart(9, '0'), password: 'x', gender: g, age: 19 + Math.floor(rnd() * 40), bloodGroup: pick(wg), roles, city: pick(cities), area: '', lastDonation: rnd() < .6 ? new Date(t - (20 + rnd() * 300) * DAY).toISOString().slice(0, 10) : '', available: rnd() < .88, active: true, createdAt: t - rnd() * 90 * DAY });
-    }
-    const iso = d => new Date(t + d * DAY).toISOString().slice(0, 10);
-    const reqs = [
-      { id: 'r1', patient: 'Mrs. S. Gawas', bloodGroup: 'O-', component: 'Whole blood', units: 2, hospital: 'Goa Medical College, Bambolim', city: 'Panaji', neededBy: iso(1), urgency: 'Emergency', contactName: 'Ravi Gawas', contactPhone: '9822000001', note: 'Post-surgery. Blood bank, GMC ground floor.', status: 'approved', by: 'u3', byName: 'Ravi Gawas', createdAt: t - 5 * 36e5, approvedAt: t - 4 * 36e5 },
-      { id: 'r2', patient: 'Baby of Pooja Naik', bloodGroup: 'B+', component: 'Platelets', units: 3, hospital: 'North Goa District Hospital, Mapusa', city: 'Mapusa', neededBy: iso(2), urgency: 'Urgent', contactName: 'Sanket Naik', contactPhone: '9822000002', note: 'Dengue, platelet count falling.', status: 'approved', by: 'u8', byName: 'Sanket Naik', createdAt: t - 20 * 36e5, approvedAt: t - 18 * 36e5 },
-      { id: 'r3', patient: 'Mr. A. Fernandes', bloodGroup: 'A+', component: 'Whole blood', units: 1, hospital: 'Hospicio Hospital, Margao', city: 'Margao', neededBy: iso(4), urgency: 'Planned', contactName: 'Melissa Fernandes', contactPhone: '9822000003', note: 'Planned knee replacement.', status: 'approved', by: 'u11', byName: 'Melissa Fernandes', createdAt: t - 30 * 36e5, approvedAt: t - 26 * 36e5 },
-      { id: 'r4', patient: 'Mr. K. Parab', bloodGroup: 'AB+', component: 'Plasma', units: 2, hospital: 'Sub-District Hospital, Ponda', city: 'Ponda', neededBy: iso(3), urgency: 'Urgent', contactName: 'Prachi Parab', contactPhone: '9822000004', note: '', status: 'pending', by: 'u15', byName: 'Prachi Parab', createdAt: t - 50 * 6e4 }
-    ];
-    const hosp = ['Goa Medical College, Bambolim', 'North Goa District Hospital, Mapusa', 'Hospicio Hospital, Margao', 'Manipal Hospital, Dona Paula'];
-    for (let i = 0; i < 14; i++) reqs.push({ id: 'f' + i, patient: 'Patient ' + (i + 1), bloodGroup: pick(wg), component: 'Whole blood', units: 1 + Math.floor(rnd() * 3), hospital: pick(hosp), city: pick(cities), neededBy: iso(-3 - i * 4), urgency: 'Urgent', contactName: '—', contactPhone: '', status: 'fulfilled', by: 'u' + i, byName: '—', createdAt: t - (5 + i * 4) * DAY, closedAt: t - (4 + i * 4) * DAY });
-    const broadcasts = [];
-    reqs.filter(r => r.status === 'approved').forEach((r, i) => { const b = makeBroadcast(r, { audience: 'matching' }, 'b' + i); b.createdAt = r.approvedAt; broadcasts.push(b); });
-    broadcasts.push({ id: 'a1', kind: 'announce', title: 'Blood donation camp · Sunday 9 AM', body: 'Rotary Club of Bhatagram blood donation camp at Hirabai Zantye Hall, Bicholim. Walk in with an ID card. Refreshments provided.', audience: 'all', city: '', uids: [], active: true, createdAt: t - 2 * DAY });
-    const responses = [
-      { requestId: 'r1', uid: 'u20', name: 'Joel Pereira', mobile: '9890011122', bloodGroup: 'O-', city: 'Panaji', at: t - 3 * 36e5 },
-      { requestId: 'r2', uid: 'u21', name: 'Omkar Kamat', mobile: '9890011133', bloodGroup: 'B+', city: 'Mapusa', at: t - 12 * 36e5 },
-      { requestId: 'r2', uid: 'u22', name: 'Shruti Desai', mobile: '9890011144', bloodGroup: 'O+', city: 'Bicholim', at: t - 10 * 36e5 }
-    ];
-    return { users, requests: reqs, broadcasts, responses, v: 1 };
-  }
+  /* No demo data: the app starts empty (preview mode included). */
+  function seed() { return { users: [], requests: [], broadcasts: [], responses: [], v: 2 }; }
 
   const backend = LIVE ? firebaseBackend() : localBackend();
   window.RS = Object.assign(backend, { LIVE, GROUPS, RECEIVES_FROM, donorsFor, canGiveTo, relevant, nextEligible, audienceCount, computeStats, digits, cfg: C, DAY });

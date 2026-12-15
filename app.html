@@ -233,13 +233,11 @@ async function vWelcome(){
 async function vLogin(){
   B().innerHTML=`<a class="back" href="#/welcome">${icon('left')}Back</a><h1 class="t">Welcome <em>back.</em></h1><p class="muted" style="margin-bottom:22px">Sign in with your mobile number.</p>
   <form class="form" id="f">
-    ${RS.LIVE?'':`<div class="hint">${icon('sparkle')}<div>Preview mode. Try the demo account: <b>9999999999</b> / <b>demo123</b>. <button type="button" id="demo">Fill it in</button></div></div>`}
     <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></label>
     <label class="field"><span>Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
     <button class="btn btn-primary btn-block" id="go">Sign in</button>
     <p class="small muted" style="text-align:center">New here? <a href="#/register" style="color:var(--rose);font-weight:700">Create an account</a><br><span class="tiny faint">Forgot your password? Contact your Rotary admin to reset it.</span></p>
   </form>`;
-  $('#demo')?.addEventListener('click',()=>{$('[name=mobile]').value='9999999999';$('[name=password]').value='demo123';});
   $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;b.textContent='Signing in…';
     try{await RS.login(f.get('mobile'),f.get('password'));ME=await RS.me();toast('Signed in',`Welcome back, ${first(ME.name)}.`,'ok');goNext();}
     catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;b.textContent='Sign in';}};

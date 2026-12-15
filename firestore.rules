@@ -1,10 +1,10 @@
 rules_version = '2';
-// RaktSetu security rules. Paste into Firebase → Firestore → Rules → Publish.
+// Rotary Blood Bank Goa security rules (published to project rotary-blood-bank-goa).
 // Keep the admin email list in sync with js/config.js.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.email in ['rcbhatagram@gmail.com']; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && request.auth.token.email in ['rcbhatagram@gmail.com']; }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function activeMember() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().active == true; }
 

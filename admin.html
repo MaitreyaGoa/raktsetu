@@ -145,21 +145,29 @@ const TABS=[['overview','grid','Overview'],['requests','drop','Requests'],['memb
 async function boot(){
   ADMIN=await RS.admin.current();
   if(!ADMIN) return loginView();
-  await reload(); shell();
+  await reload(); shell(); if(RS.LIVE) RS.admin.refreshStats().catch(()=>{});
 }
-function loginView(){
+function loginView(mode){
+  mode=mode||'in';
+  const T={in:['Rotary <em>admin</em>','Verify requests, alert donors and manage members.','Sign in'],setup:['Set up <em>admin</em>','First time only. Choose a password; we will email a verification link to this address.','Create admin account'],reset:['Reset <em>password</em>','We will email a password reset link to this admin address.','Send reset link']}[mode];
   R.innerHTML=`<div class="login"><form class="card glass hl" id="f">
     <a class="brand" href="index.html"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Admin console</small></div></a>
-    <h1>Rotary <em>admin</em></h1><p class="muted small" style="margin-bottom:20px">Verify requests, alert donors and manage members.</p>
-    ${RS.LIVE?'':`<div class="hint" style="padding:12px 14px;border-radius:14px;font-size:.82rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;margin-bottom:16px">Preview mode: use any email and the password <b>demo</b>.</div>`}
+    <h1>${T[0]}</h1><p class="muted small" style="margin-bottom:20px">${T[1]}</p>
+    ${RS.LIVE?'':`<div style="padding:12px 14px;border-radius:14px;font-size:.82rem;background:rgba(247,168,27,.1);border:1px solid rgba(247,168,27,.3);color:#FFE2A8;margin-bottom:16px">Preview mode: use any email and the password <b>demo</b>.</div>`}
     <div style="display:grid;gap:14px">
-      <label class="field"><span>Email</span><input class="input" name="email" type="email" value="${esc((RS.cfg.admins||[])[0]||'')}" required></label>
-      <label class="field"><span>Password</span><input class="input" name="pw" type="password" required></label>
-      <button class="btn btn-primary btn-block" id="go">Sign in</button>
+      <label class="field"><span>Admin email</span><input class="input" name="email" type="email" autocomplete="username" value="${esc((RS.cfg.admins||[])[0]||'')}" required></label>
+      ${mode==='reset'?'':`<label class="field"><span>${mode==='setup'?'Choose a password (8+ characters)':'Password'}</span><input class="input" name="pw" type="password" minlength="${mode==='setup'?8:1}" autocomplete="${mode==='setup'?'new-password':'current-password'}" required></label>`}
+      <button class="btn btn-primary btn-block" id="go">${T[2]}</button>
+      ${RS.LIVE?`<div style="display:flex;justify-content:space-between;gap:10px;font-size:.84rem">${mode==='in'?`<a href="#" data-m="setup" style="color:var(--rose);font-weight:700">First time? Set up admin</a><a href="#" data-m="reset" class="muted">Forgot password?</a>`:`<a href="#" data-m="in" style="color:var(--rose);font-weight:700">← Back to sign in</a>`}</div>`:''}
       <a class="small muted" href="index.html" style="text-align:center">← Back to Rotary Blood Bank Goa</a>
     </div></form></div>`;
+  $$('[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();loginView(a.dataset.m);});
   $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=$('#go');b.disabled=true;
-    try{await RS.admin.login(f.get('email'),f.get('pw'));boot();}catch(err){toast('Could not sign in',err.message,'err');b.disabled=false;}};
+    try{
+      if(mode==='setup'){ await RS.admin.setup(f.get('email'),f.get('pw')); toast('Admin account created','Open the verification email we just sent, tap the link, then sign in.','ok'); loginView('in'); return; }
+      if(mode==='reset'){ await RS.admin.resetPassword(f.get('email')); toast('Reset link sent','Check the inbox (and spam) of '+f.get('email')+'.','ok'); loginView('in'); return; }
+      await RS.admin.login(f.get('email'),f.get('pw')); boot();
+    }catch(err){toast(mode==='in'?'Could not sign in':'Could not continue',err.message,'err');b.disabled=false;}};
 }
 async function reload(){
   const [users,requests,broadcasts]=await Promise.all([RS.admin.users(),RS.admin.requests(),RS.admin.broadcasts()]);
@@ -200,7 +208,7 @@ function pOverview(){
     <div class="panel glass w2 wide"><h3>Donors by blood group <a href="#members">View members</a></h3><div class="bars">${RS.GROUPS.map(g=>`<div class="bar"><b>${g}</b><i style="--w:${Math.round(s.byGroup[g]/max*100)}%"></i><span>${s.byGroup[g]}</span></div>`).join('')}</div></div>
     <div class="panel glass w2 wide"><h3>Latest requests <a href="#requests">All requests</a></h3>${recent.map(r=>`<a class="act" href="#requests"><span class="bg-badge sm">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.patient)} · ${esc(r.units)} unit${r.units>1?'s':''}</b><span>${esc(r.hospital)} · ${ago(r.createdAt)}</span></div>${statusTag(r.status)}</a>`).join('')||'<div class="empty">No requests yet.</div>'}</div>
   </div>
-  ${RS.LIVE?'':`<p class="tiny faint" style="margin-top:22px">Preview mode: demo data lives only in this browser. <button class="small" id="reset" style="color:var(--rose);font-weight:700">Reset demo data</button></p>`}`;
+`;
   $('#ann').onclick=announceModal;
   $('#reset')?.addEventListener('click',async()=>{await RS.admin.resetDemo();await reload();render();toast('Demo data reset','','ok');});
 }
