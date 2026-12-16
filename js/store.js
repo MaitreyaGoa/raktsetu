@@ -155,9 +155,9 @@
     const groups = a.groups && a.groups.length ? a.groups : donorsFor(r.bloodGroup);
     return {
       id: bid, kind: 'request', requestId: r.id, active: true, createdAt: now(),
-      title: a.title || `${r.bloodGroup} ${r.component || 'blood'} needed · ${r.hospital}`,
-      body: a.body || `${r.units} unit(s) needed by ${fmtDate(r.neededBy)} at ${r.hospital}${String(r.hospital).toLowerCase().includes(String(r.city).toLowerCase()) ? '' : ', ' + r.city}.`,
-      bloodGroup: r.bloodGroup, groups, component: r.component || 'Whole blood', units: +r.units || 1,
+      title: a.title || `${r.bloodGroup} blood needed · ${r.hospital}`,
+      body: a.body || `${r.units} donor(s) needed (${r.donationType || 'whole blood'}) by ${fmtDate(r.neededBy)} at ${r.hospital}${String(r.hospital).toLowerCase().includes(String(r.city).toLowerCase()) ? '' : ', ' + r.city}.`,
+      bloodGroup: r.bloodGroup, groups, component: r.donationType || r.component || 'Whole blood', donationType: r.donationType || '', operation: r.operation || '', units: +r.units || 1,
       hospital: r.hospital, place: r.city, neededBy: r.neededBy, urgency: r.urgency || 'Urgent',
       audience: a.audience || 'matching', city: a.city || '', uids: a.uids || []
     };

@@ -194,9 +194,9 @@ function pOverview(){
     <a class="kpi glass gold" href="#requests"><span class="ic">${icon('clock')}</span><div class="n">${s.pending}</div><p>Awaiting verification</p></a>
     <a class="kpi glass" href="#requests"><span class="ic" style="color:var(--ok)">${icon('pulse')}</span><div class="n">${s.live}</div><p>Live requests</p></a>
     <a class="kpi glass" href="#members"><span class="ic" style="color:var(--rose)">${icon('users')}</span><div class="n">${s.donors}</div><p>Donors · ${s.members} members</p></a>
-    <div class="kpi glass"><span class="ic" style="color:#BFD3FF">${icon('check')}</span><div class="n">${s.fulfilled}</div><p>Fulfilled · ${s.units} units</p></div>
+    <div class="kpi glass"><span class="ic" style="color:#BFD3FF">${icon('check')}</span><div class="n">${s.fulfilled}</div><p>Fulfilled · ${s.units} donors</p></div>
     <div class="panel glass w2 wide"><h3>Donors by blood group <a href="#members">View members</a></h3><div class="bars">${RS.GROUPS.map(g=>`<div class="bar"><b>${g}</b><i style="--w:${Math.round(s.byGroup[g]/max*100)}%"></i><span>${s.byGroup[g]}</span></div>`).join('')}</div></div>
-    <div class="panel glass w2 wide"><h3>Latest requests <a href="#requests">All requests</a></h3>${recent.map(r=>`<a class="act" href="#requests"><span class="bg-badge sm">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.patient)} · ${esc(r.units)} unit${r.units>1?'s':''}</b><span>${esc(r.hospital)} · ${ago(r.createdAt)}</span></div>${statusTag(r.status)}</a>`).join('')||'<div class="empty">No requests yet.</div>'}</div>
+    <div class="panel glass w2 wide"><h3>Latest requests <a href="#requests">All requests</a></h3>${recent.map(r=>`<a class="act" href="#requests"><span class="bg-badge sm">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.patient)} · ${esc(r.units)} donor${r.units>1?'s':''}</b><span>${esc(r.hospital)} · ${ago(r.createdAt)}</span></div>${statusTag(r.status)}</a>`).join('')||'<div class="empty">No requests yet.</div>'}</div>
   </div>
 `;
   $('#ann').onclick=announceModal;
@@ -208,19 +208,19 @@ let rFilter='pending', rQ='';
 function pRequests(){
   $('#pg').innerHTML=head('Blood <em>requests</em>','Verify &amp; notify')+`
   <div class="toolbar"><div class="seg" id="rf"><button data-v="pending">Pending${pendingN()?' · '+pendingN():''}</button><button data-v="approved">Live</button><button data-v="closed">Closed</button><button data-v="all">All</button></div>
-  <div class="search">${icon('search')}<input class="input" id="rq" placeholder="Search patient, hospital, group…" value="${esc(rQ)}"></div></div>
+  <div class="search">${icon('search')}<input class="input" id="rq" placeholder="Search patient, hospital, operation…" value="${esc(rQ)}"></div></div>
   <div class="stack" id="rl" style="display:grid;gap:14px"></div>`;
   seg($('#rf'),rFilter,v=>{rFilter=v;drawReqs();}); $('#rq').oninput=e=>{rQ=e.target.value;drawReqs();}; drawReqs();
 }
 async function drawReqs(){
   let list=D.requests.slice().sort((a,b)=>b.createdAt-a.createdAt);
   if(rFilter==='closed') list=list.filter(r=>['fulfilled','closed','rejected'].includes(r.status)); else if(rFilter!=='all') list=list.filter(r=>r.status===rFilter);
-  const q=rQ.trim().toLowerCase(); if(q) list=list.filter(r=>[r.patient,r.hospital,r.city,r.bloodGroup,r.byName,r.contactName].join(' ').toLowerCase().includes(q));
+  const q=rQ.trim().toLowerCase(); if(q) list=list.filter(r=>[r.patient,r.hospital,r.city,r.bloodGroup,r.byName,r.contactName,r.operation,r.contactPhone].join(' ').toLowerCase().includes(q));
   const el=$('#rl'); if(!list.length){el.innerHTML=`<div class="glass empty">${icon('check')}${rFilter==='pending'?'All caught up. No requests waiting.':'Nothing here.'}</div>`;return;}
   el.innerHTML=list.slice(0,60).map(r=>`<article class="rc glass ${r.status}" data-id="${esc(r.id)}">
-    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.units)} unit${r.units>1?'s':''} ${esc(r.component||'Whole blood')} · ${esc(r.patient)}</b><span>Raised ${ago(r.createdAt)} by ${esc(r.byName||'—')} ${r.byCode?`(${esc(r.byCode)})`:''}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${statusTag(r.status)}${urgTag(r.urgency)}</div></div>
-    <div class="grid"><div><span>Hospital</span><b>${esc(r.hospital)}</b></div><div><span>Town</span><b>${esc(r.city)}</b></div><div><span>Needed by</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></div>
-      <div><span>Contact</span><b>${esc(r.contactName)} · <a href="${telLink(r.contactPhone)}">${esc(r.contactPhone)}</a></b></div>${r.note?`<div style="grid-column:1/-1"><span>Note</span><b>${esc(r.note)}</b></div>`:''}${r.reason?`<div style="grid-column:1/-1"><span>Admin note</span><b>${esc(r.reason)}</b></div>`:''}</div>
+    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.patient)}${r.patientAge?` (${esc(r.patientAge)} yrs)`:''} · ${esc(r.units)} donor${r.units>1?'s':''} · ${esc(r.donationType||r.component||'Whole blood')}</b><span>Raised ${ago(r.createdAt)} by ${esc(r.byName||'—')} ${r.byCode?`(${esc(r.byCode)})`:''}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${statusTag(r.status)}${urgTag(r.urgency)}</div></div>
+    <div class="grid"><div><span>Hospital name</span><b>${esc(r.hospital)}</b></div><div><span>Type of operation</span><b>${esc(r.operation||'—')}</b></div><div><span>Fresh / Replacement</span><b>${esc(r.donationType||'—')}</b></div><div><span>Town</span><b>${esc(r.city)}</b></div><div><span>Last date to donate</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></div>
+      <div><span>Contact No.</span><b>${esc(r.contactName)} · <a href="${telLink(r.contactPhone)}">${esc(r.contactPhone)}</a></b></div>${r.note?`<div style="grid-column:1/-1"><span>Note</span><b>${esc(r.note)}</b></div>`:''}${r.reason?`<div style="grid-column:1/-1"><span>Admin note</span><b>${esc(r.reason)}</b></div>`:''}</div>
     ${r.status==='approved'?`<div class="resp-list" data-resp="${esc(r.id)}"></div>`:''}
     <div class="btns">${r.status==='pending'?`<button class="btn btn-primary btn-sm" data-a="approve">${icon('check')}Approve &amp; notify</button><button class="btn btn-ghost btn-sm" data-a="reject">${icon('x')}Reject</button>`:''}
       ${r.status==='approved'?`<button class="btn btn-ok btn-sm" data-a="fulfilled">${icon('check')}Mark fulfilled</button><button class="btn btn-ghost btn-sm" data-a="renotify">${icon('bell')}Notify more donors</button><button class="btn btn-ghost btn-sm" data-a="closed">Close</button>`:''}
@@ -245,7 +245,7 @@ function notifyModal(r,again){
   const count=()=>RS.audienceCount(users,{audience:st.audience,groups,city:st.cityOnly?r.city:'',uids:[...st.uids]})+(st.audience==='none'?0:0);
   const total=()=>{ const base=users.filter(u=>RS.relevant({audience:st.audience,groups,city:st.cityOnly?r.city:'',uids:[...st.uids]},u)); return base.length; };
   const cands=users.filter(u=>(u.roles||[]).includes('donor')&&groups.includes(u.bloodGroup)).sort((a,b)=>(b.city===r.city)-(a.city===r.city));
-  modal(`<h3>${again?'Notify more donors':'Approve &amp; notify'}</h3><p class="muted small">${esc(r.bloodGroup)} ${esc(r.component||'')} · ${esc(r.units)} unit(s) · ${esc(where)}</p>
+  modal(`<h3>${again?'Notify more donors':'Approve &amp; notify'}</h3><p class="muted small">${esc(r.bloodGroup)} · ${esc(r.units)} donor(s) · ${esc(r.donationType||'')} · ${esc(where)}${r.operation?' · '+esc(r.operation):''}</p>
     <div class="aud">
       <label><input type="radio" name="au" value="matching" checked><div class="tx"><b>Matching donors</b><span>${groups.join(', ')} donors who are available</span></div><span class="c" data-c="matching"></span></label>
       <label><input type="radio" name="au" value="donors"><div class="tx"><b>All donors</b><span>Every registered donor</span></div><span class="c" data-c="donors"></span></label>
@@ -256,8 +256,8 @@ function notifyModal(r,again){
     <label class="check" style="margin-bottom:10px"><input type="checkbox" id="co"> Only members in ${esc(r.city)}</label>
     <details><summary class="small" style="cursor:pointer;font-weight:700;color:var(--rose)">Hand-pick donors (${cands.length} matching)</summary>
       <div class="pick">${cands.map(u=>{const el=RS.nextEligible(u);const ok=!el||el<=Date.now();return `<label><input type="checkbox" value="${esc(u.uid)}"><span><b>${esc(u.name)}</b> · ${esc(u.bloodGroup)} · ${esc(u.city)}</span><span class="tiny ${ok?'':'faint'}" style="flex:none">${u.available===false?'paused':ok?'eligible':'rests till '+fmtShort(el)}</span></label>`;}).join('')||'<p class="small muted">No matching donors registered yet.</p>'}</div></details>
-    <label class="field" style="margin-top:14px"><span>Alert title</span><input class="input" id="tt" value="${esc(`${r.bloodGroup} ${r.component||'blood'} needed · ${r.hospital}`)}"></label>
-    <label class="field" style="margin-top:10px"><span>Message</span><textarea class="input" id="bd">${esc(`${r.units} unit(s) needed by ${fmtShort(r.neededBy)} at ${where}. Open Rotary Blood Bank Goa and tap "I can donate" if you can help.`)}</textarea></label>
+    <label class="field" style="margin-top:14px"><span>Alert title</span><input class="input" id="tt" value="${esc(`${r.bloodGroup} blood needed · ${r.hospital}`)}"></label>
+    <label class="field" style="margin-top:10px"><span>Message</span><textarea class="input" id="bd">${esc(`${r.units} donor(s) needed (${r.donationType||'whole blood'}) at ${where}${r.operation?' for '+r.operation:''}. Last date: ${fmtShort(r.neededBy)}. Open Rotary Blood Bank Goa and tap "I can donate" if you can help.`)}</textarea></label>
     <div class="mfoot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="send">${icon('send')}<span id="sl"></span></button></div>`,(m,close)=>{
       const upd=()=>{ $$('[data-c]',m).forEach(c=>c.textContent=users.filter(u=>RS.relevant({audience:c.dataset.c,groups,city:st.cityOnly?r.city:'',uids:[]},u)).length);
         const n=total(); $('#sl',m).textContent=(again?'Notify ':'Approve & notify ')+n+(n===1?' person':' people'); };

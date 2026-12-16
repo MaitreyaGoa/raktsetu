@@ -273,7 +273,7 @@ footer ul a:hover{color:var(--ink)}
             <div class="notif n1">
               <div class="h"><img src="assets/icon-192.png" alt="">ROTARY BLOOD BANK<span>now</span></div>
               <b>O− blood needed · GMC Bambolim</b>
-              <p>2 units by tomorrow. Your blood group can help. Tap if you can donate.</p>
+              <p>2 donors needed by tomorrow. Your blood group can help. Tap if you can donate.</p>
               <div class="acts"><i class="p">I can donate</i><i>View</i></div>
             </div>
             <div class="notif n2">
@@ -294,7 +294,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="stats">
         <div class="stat glass hl reveal"><div class="ic">__USERS__</div><div class="n" data-k="donors">0</div><p>Registered donors</p></div>
         <div class="stat glass hl reveal"><div class="ic">__CHECK__</div><div class="n" data-k="fulfilled">0</div><p>Requests fulfilled</p></div>
-        <div class="stat glass hl reveal"><div class="ic">__DROP__</div><div class="n" data-k="units">0</div><p>Units arranged</p></div>
+        <div class="stat glass hl reveal"><div class="ic">__DROP__</div><div class="n" data-k="units">0</div><p>Donors arranged</p></div>
         <div class="stat glass hl reveal"><div class="ic">__PULSE__</div><div class="n"><span data-k="live">0</span><small>live</small></div><p>Requests open right now</p></div>
       </div>
     </div>
@@ -321,8 +321,8 @@ footer ul a:hover{color:var(--ink)}
         <article class="tile glass hl b-b reveal">
           <div class="tic">__ZAP__</div>
           <h3>Request in 60 seconds</h3>
-          <p>Blood group, units, hospital and date. That's it.</p>
-          <div class="mini-form" aria-hidden="true"><i>Blood group <b>O−</b></i><i>Units <b>2</b></i><i>Needed by <b>Tomorrow</b></i><i class="go">Send request</i></div>
+          <p>Patient, blood group, donors needed, hospital and last date. That's it.</p>
+          <div class="mini-form" aria-hidden="true"><i>Blood group <b>O−</b></i><i>Donors <b>2</b></i><i>Needed by <b>Tomorrow</b></i><i class="go">Send request</i></div>
         </article>
         <article class="tile glass hl b-c reveal">
           <div class="tic" style="color:var(--ok)">__SHIELD__</div>
@@ -354,7 +354,7 @@ footer ul a:hover{color:var(--ink)}
       </div>
       <div class="steps">
         <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Mobile number, blood group and town. Your member ID is created instantly.</p></div>
-        <div class="step glass reveal"><div class="num">02</div><h4>Raise a request</h4><p>Patient, blood group, component, units, hospital and the last date. Takes about a minute.</p></div>
+        <div class="step glass reveal"><div class="num">02</div><h4>Raise a request</h4><p>Patient name and age, blood group, number of donors, hospital, type of operation, fresh blood or replacement, and the last date. Takes about a minute.</p></div>
         <div class="step glass reveal"><div class="num">03</div><h4>Rotary verifies</h4><p>An admin checks the request with the family or hospital, then approves it and chooses who to alert.</p></div>
         <div class="step glass reveal"><div class="num">04</div><h4>Donors respond</h4><p>Matching donors get an alert. Those who tap "I can donate" are shared with the family to coordinate.</p></div>
       </div>
@@ -500,7 +500,7 @@ footer ul a:hover{color:var(--ink)}
       const live=(await RS.publicLive()).slice(0,6);
       $('#liveGrid').innerHTML = live.length ? live.map(b=>`
         <a class="lr glass" href="app.html#/req/${esc(b.requestId)}">
-          <div class="r1"><span class="bg-badge">${esc(b.bloodGroup)}</span><div><b>${esc(b.units)} unit${b.units>1?'s':''} · ${esc(b.component||'Whole blood')}</b><span>${esc(b.hospital)}</span></div></div>
+          <div class="r1"><span class="bg-badge">${esc(b.bloodGroup)}</span><div><b>${esc(b.units)} donor${b.units>1?'s':''} · ${esc(b.donationType||b.component||'Whole blood')}</b><span>${esc(b.hospital)}</span></div></div>
           <div class="meta">${urgTag(b.urgency)}<span class="chip">${icon('pin')}${esc(b.place||'')}</span><span class="chip">${icon('cal')}${dueLabel(b.neededBy)}</span></div>
           <div class="go">I can help ${icon('right')}</div>
         </a>`).join('') : `<div class="glass empty" style="grid-column:1/-1">${icon('heart')}No open requests right now. Register so we can reach you when there is one.</div>`;

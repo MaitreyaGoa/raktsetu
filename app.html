@@ -208,7 +208,7 @@ function eligibility(u){
 function reqCard(r,u){
   const match = u && isDonor(u) && RS.donorsFor(r.bloodGroup).includes(u.bloodGroup) && r.status==='approved';
   return `<a class="rq glass ${match?'match':''}" href="#/req/${esc(r.id)}">
-    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.units)} unit${r.units>1?'s':''} · ${esc(r.component||'Whole blood')}</b><span>${esc(r.hospital)}</span></div>${icon('right')}</div>
+    <div class="r1"><span class="bg-badge">${esc(r.bloodGroup)}</span><div class="tx"><b>${esc(r.units)} donor${r.units>1?'s':''} · ${esc(r.donationType||r.component||'Whole blood')}</b><span>${esc(r.hospital)}</span></div>${icon('right')}</div>
     <div class="meta">${r.status!=='approved'?statusTag(r.status):urgTag(r.urgency)}<span class="chip">${icon('pin')}${esc(r.city)}</span><span class="chip">${icon('cal')}${dueLabel(r.neededBy)}</span>${match?`<span class="chip mt">${icon('check')}Matches you</span>`:''}</div></a>`;
 }
 
@@ -340,33 +340,40 @@ async function vLive(){
   <div class="seg" id="fs" style="margin-bottom:16px"><button data-v="match">For ${esc(ME.bloodGroup)}</button><button data-v="all">All open</button><button data-v="mine">Mine</button></div><div class="stack" id="ll"></div>`;
   seg($('#fs'),f,v=>{f=v;draw();}); draw();
 }
+const OPS=['Surgery','Delivery / C-section','Accident / trauma','Cancer treatment','Dialysis','Thalassemia','Dengue (platelets)','Anaemia','Heart surgery','Orthopaedic surgery'];
 async function vRequest(){
-  const st={bloodGroup:'',component:'Whole blood',units:1,urgency:'Urgent'};
+  const st={bloodGroup:'',units:1,urgency:'Urgent',donationType:''};
   const tmr=new Date(Date.now()+RS.DAY).toISOString().slice(0,10), today=new Date().toISOString().slice(0,10);
   B().innerHTML=`<a class="back" href="#/home">${icon('left')}Back</a><h1 class="t">Request <em>blood</em></h1><p class="muted small" style="margin-bottom:20px">A Rotary admin will verify this and alert matching donors.</p>
   <form class="form" id="f">
-    <label class="field"><span>Patient name <b>*</b></span><input class="input" name="patient" required placeholder="e.g. Mrs. Sunita Gawas"></label>
-    <div class="field"><span>Blood group needed <b>*</b></span><div class="groups" id="gp"></div></div>
-    <div class="field"><span>Component</span><div class="seg" id="cs" style="flex-wrap:wrap"><button data-v="Whole blood">Whole blood</button><button data-v="Red cells">Red cells</button><button data-v="Platelets">Platelets</button><button data-v="Plasma">Plasma</button></div></div>
-    <div class="row2"><div class="field"><span>Units needed <b>*</b></span><div class="stepper"><button type="button" id="um">−</button><output id="uo">1</output><button type="button" id="up">+</button></div></div>
-    <label class="field"><span>Needed by <b>*</b></span><input class="input" type="date" name="neededBy" min="${today}" value="${tmr}" required></label></div>
-    <div class="field"><span>Urgency</span><div class="seg" id="us"><button data-v="Emergency">Emergency</button><button data-v="Urgent">Urgent</button><button data-v="Planned">Planned</button></div></div>
-    <label class="field"><span>Hospital / blood bank <b>*</b></span><input class="input" name="hospital" list="hosp" required placeholder="Start typing…"></label>
+    <div class="row2"><label class="field" style="grid-column:span 1"><span>Name of the patient <b>*</b></span><input class="input" name="patient" required placeholder="e.g. Sunita Gawas"></label>
+    <label class="field"><span>Age <b>*</b></span><input class="input" name="patientAge" type="number" min="0" max="120" inputmode="numeric" required placeholder="Years"></label></div>
+    <label class="field"><span>Contact No. <b>*</b></span><input class="input" name="contactPhone" inputmode="numeric" autocomplete="tel" value="${esc(ME.mobile||'')}" required placeholder="10-digit mobile"></label>
+    <label class="field"><span>Contact person</span><input class="input" name="contactName" value="${esc(ME.name)}" placeholder="Who should donors call?"></label>
+    <div class="field"><span>Blood group <b>*</b></span><div class="groups" id="gp"></div></div>
+    <div class="field"><span>No. of donors <b>*</b></span><div class="stepper"><button type="button" id="um" aria-label="Fewer donors">−</button><output id="uo">1</output><button type="button" id="up" aria-label="More donors">+</button></div></div>
+    <label class="field"><span>Hospital name <b>*</b></span><input class="input" name="hospital" list="hosp" required placeholder="Start typing…"></label>
     <datalist id="hosp">${HOSP.map(h=>`<option value="${h}">`).join('')}</datalist>
-    <label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns2" value="${esc(ME.city||'')}" required></label>
+    <label class="field"><span>Type of operation <b>*</b></span><input class="input" name="operation" list="ops" required placeholder="e.g. Knee replacement, Delivery, Accident"></label>
+    <datalist id="ops">${OPS.map(o=>`<option value="${o}">`).join('')}</datalist>
+    <label class="field"><span>Last date to donate <b>*</b></span><input class="input" type="date" name="neededBy" min="${today}" value="${tmr}" required></label>
+    <div class="field"><span>Fresh blood / Replacement <b>*</b></span><div class="seg" id="ds"><button data-v="Fresh blood">Fresh blood</button><button data-v="Replacement">Replacement</button></div>
+      <span class="tiny faint" style="font-weight:500">Fresh: donated directly for the patient. Replacement: to replace units the blood bank already gave.</span></div>
+    <div class="row2"><label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns2" value="${esc(ME.city||'')}" required></label>
+    <div class="field"><span>Urgency</span><select class="input" name="urgency"><option>Urgent</option><option>Emergency</option><option>Planned</option></select></div></div>
     <datalist id="towns2">${GOA.map(t=>`<option value="${t}">`).join('')}</datalist>
-    <div class="row2"><label class="field"><span>Contact person <b>*</b></span><input class="input" name="contactName" value="${esc(ME.name)}" required></label>
-    <label class="field"><span>Contact mobile <b>*</b></span><input class="input" name="contactPhone" inputmode="numeric" value="${esc(ME.mobile)}" required></label></div>
-    <label class="field"><span>Note for donors (optional)</span><textarea class="input" name="note" placeholder="Ward / bed number, reason, where to report…"></textarea></label>
+    <label class="field"><span>Note for donors (optional)</span><textarea class="input" name="note" placeholder="Ward / bed number, where to report, timings…"></textarea></label>
     <div class="hint">${icon('info')}<div>Requests are checked by Rotary before going live, usually within the hour. In an emergency, also call the hospital's blood bank directly.</div></div>
     <button class="btn btn-primary btn-block" id="go">${icon('send')}Send request</button>
   </form>`;
-  groupPicker($('#gp'),'',v=>st.bloodGroup=v); seg($('#cs'),st.component,v=>st.component=v); seg($('#us'),st.urgency,v=>st.urgency=v);
+  groupPicker($('#gp'),'',v=>st.bloodGroup=v); seg($('#ds'),'',v=>st.donationType=v);
   const setU=n=>{st.units=Math.max(1,Math.min(20,n));$('#uo').textContent=st.units;}; $('#um').onclick=()=>setU(st.units-1); $('#up').onclick=()=>setU(st.units+1);
-  $('#f').onsubmit=async e=>{e.preventDefault(); if(!st.bloodGroup){toast('Pick a blood group','Which blood group does the patient need?','err');return;}
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    if(!st.bloodGroup){toast('Pick a blood group','Which blood group does the patient need?','err');return;}
+    if(!st.donationType){toast('Fresh blood or replacement?','Tap one of the two options.','err');return;}
     const f=Object.fromEntries(new FormData(e.target)); if(RS.digits(f.contactPhone).length!==10){toast('Check the contact number','Enter a 10-digit mobile.','err');return;}
     const b=$('#go');b.disabled=true;b.textContent='Sending…';
-    try{ const id=await RS.createRequest({patient:f.patient.trim(),bloodGroup:st.bloodGroup,component:st.component,units:st.units,neededBy:f.neededBy,urgency:st.urgency,hospital:f.hospital.trim(),city:f.city.trim(),contactName:f.contactName.trim(),contactPhone:RS.digits(f.contactPhone),note:(f.note||'').trim()});
+    try{ const id=await RS.createRequest({patient:f.patient.trim(),patientAge:Math.round(+f.patientAge)||null,contactPhone:RS.digits(f.contactPhone),contactName:(f.contactName||'').trim()||ME.name,bloodGroup:st.bloodGroup,units:st.units,hospital:f.hospital.trim(),operation:f.operation.trim(),neededBy:f.neededBy,donationType:st.donationType,city:f.city.trim(),urgency:f.urgency||'Urgent',note:(f.note||'').trim()});
       location.hash='#/sent/'+id; }catch(err){toast('Could not send',err.message,'err');b.disabled=false;b.innerHTML=icon('send')+'Send request';}};
 }
 async function vSent(id){
@@ -382,16 +389,18 @@ async function vReq(id){
   const own=ME&&r.by===ME.uid; const match=ME&&isDonor(ME)&&RS.donorsFor(r.bloodGroup).includes(ME.bloodGroup);
   const responded=ME&&!own?await RS.hasResponded(id):false; const resp=own?await RS.responses(id):[];
   const showContact=own||responded;
-  const msg=`Rotary Blood Bank Goa: ${r.bloodGroup} ${r.component} needed. ${r.units} unit(s) at ${r.hospital}, ${r.city} by ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`;
+  const msg=`Rotary Blood Bank Goa: ${r.bloodGroup} blood needed (${r.donationType||r.component||'whole blood'}). ${r.units} donor(s) at ${r.hospital}, ${r.city}, last date ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`;
   B().innerHTML=`<a class="back" href="#/${own?'live':'live'}">${icon('left')}Requests</a>
-  <div class="dh glass hl"><span class="bg-badge">${esc(r.bloodGroup)}</span><div><h1>${esc(r.units)} unit${r.units>1?'s':''} of ${esc(String(r.component||'whole blood').toLowerCase())}</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${statusTag(r.status)}${urgTag(r.urgency)}</div></div></div>
+  <div class="dh glass hl"><span class="bg-badge">${esc(r.bloodGroup)}</span><div><h1>${esc(r.units)} donor${r.units>1?'s':''} needed</h1><p class="small muted" style="margin-top:2px">${esc(r.donationType||r.component||'Whole blood')}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${statusTag(r.status)}${urgTag(r.urgency)}</div></div></div>
   <div class="kv glass" style="margin-top:12px">
-    <div>${icon('user')}<p><span>Patient</span><b>${esc(r.patient)}</b></p></div>
-    <div>${icon('hospital')}<p><span>Hospital</span><b>${esc(r.hospital)}</b></p></div>
+    <div>${icon('user')}<p><span>Name of the patient</span><b>${esc(r.patient)}${r.patientAge?` · ${esc(r.patientAge)} yrs`:''}</b></p></div>
+    <div>${icon('hospital')}<p><span>Hospital name</span><b>${esc(r.hospital)}</b></p></div>
+    ${r.operation?`<div>${icon('pulse')}<p><span>Type of operation</span><b>${esc(r.operation)}</b></p></div>`:''}
+    <div>${icon('drop')}<p><span>Fresh blood / Replacement</span><b>${esc(r.donationType||'—')}</b></p></div>
     <div>${icon('pin')}<p><span>Town</span><b>${esc(r.city)}</b></p></div>
-    <div>${icon('cal')}<p><span>Needed by</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></p></div>
+    <div>${icon('cal')}<p><span>Last date to donate</span><b>${fmtDate(r.neededBy)} · ${dueLabel(r.neededBy)}</b></p></div>
     ${r.note?`<div>${icon('info')}<p><span>Note</span><b>${esc(r.note)}</b></p></div>`:''}
-    ${showContact?`<div>${icon('phone')}<p><span>Contact</span><b>${esc(r.contactName)} · ${esc(r.contactPhone)}</b></p></div>`:''}
+    ${showContact?`<div>${icon('phone')}<p><span>Contact No.</span><b>${esc(r.contactName)} · ${esc(r.contactPhone)}</b></p></div>`:''}
     ${r.status==='rejected'&&r.reason?`<div>${icon('alert')}<p><span>Admin note</span><b>${esc(r.reason)}</b></p></div>`:''}
   </div>
   <div class="actions" id="acts"></div>`;
