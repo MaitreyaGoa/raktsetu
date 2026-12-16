@@ -7,10 +7,10 @@
    ============================================================ */
 window.RS_CONFIG = {
   app: {
-    name: "Rotary Blood Bank Goa",
-    tagline: "Rotary's blood donor network",
+    name: "Life Drop",
+    tagline: "Goa's blood donor network",
     district: "3170",
-    region: "Rotary District 3170",
+    region: "Goa",
     club: "Rotary Club of Bhatagram",
     helpline: "",          // e.g. "+91 98xxxxxxxx" (shown in footer and app)
     whatsapp: "",          // digits with country code, e.g. "9198xxxxxxxx"

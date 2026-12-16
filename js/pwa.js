@@ -1,4 +1,4 @@
-/* Rotary Blood Bank Goa: PWA helpers
+/* Life Drop: PWA helpers
    - registers the service worker and shows "Update ready" when a new version is deployed
    - shows an "Install app" banner (Android/desktop Chrome prompt, iPhone/iPad instructions)
    - app badge count on the home-screen icon */
@@ -33,7 +33,7 @@
 
   /* install */
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; window._bip = e; notify(); showBanner(); });
-  window.addEventListener('appinstalled', () => { deferred = null; window._bip = null; hideBanner(); window.UI && UI.toast('Installed', 'Rotary Blood Bank Goa is on your home screen.', 'ok'); notify(); });
+  window.addEventListener('appinstalled', () => { deferred = null; window._bip = null; hideBanner(); window.UI && UI.toast('Installed', 'Life Drop is on your home screen.', 'ok'); notify(); });
   const canInstall = () => !isStandalone() && (!!deferred || (isIOS && isSafari));
 
   async function install() {
@@ -44,7 +44,7 @@
   }
   function iosHelp() {
     const share = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-4px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/></svg>';
-    UI.modal(`<h3>Add to your iPhone</h3><p class="muted small" style="margin:6px 0 18px">Install Rotary Blood Bank Goa in three taps:</p>
+    UI.modal(`<h3>Add to your iPhone</h3><p class="muted small" style="margin:6px 0 18px">Install Life Drop in three taps:</p>
       <ol style="display:grid;gap:14px;padding-left:20px;margin-bottom:20px">
         <li>Tap the <b>Share</b> button ${share} at the bottom of Safari.</li>
         <li>Scroll and tap <b>Add to Home Screen</b>.</li>

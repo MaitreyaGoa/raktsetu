@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rotary Blood Bank Goa · Blood donor network</title>
-<meta name="claude:search" content="Rotary Blood Bank Goa is a blood donor network web app for a Rotary district. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
-<meta name="description" content="Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood across Rotary District 3170. An initiative of Rotary Club of Bhatagram.">
+<title>Life Drop · Goa's blood donor network</title>
+<meta name="claude:search" content="Life Drop is a blood donor network web app for Goa. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="description" content="Life Drop connects voluntary blood donors with patients who need blood across Goa. A project funded by Rotary Club of Bhatagram.">
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Blood Bank Goa">
+<meta name="apple-mobile-web-app-title" content="Life Drop">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="icon" href="assets/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="Rotary Blood Bank Goa · Be the bridge between a donor and a life">
-<meta property="og:description" content="Rotary District 3170's blood donor network. Register once, get alerted when your blood group is needed nearby.">
+<meta property="og:title" content="Life Drop · Be the bridge between a donor and a life">
+<meta property="og:description" content="Goa's blood donor network. Register once, get alerted when your blood group is needed nearby.">
 <meta property="og:image" content="assets/icon-512.png">
 <link rel="stylesheet" href="css/rs.css">
 <style>
@@ -30,9 +30,7 @@ section{padding:84px 0}
 /* nav */
 .nav{position:fixed;top:12px;left:0;right:0;z-index:50}
 .nav .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 10px 9px 16px;border-radius:999px}
-.navrc{display:flex;align-items:center;padding-left:12px;margin-left:4px;border-left:1px solid var(--line2)}
-.navrc img{width:40px;height:40px;border-radius:50%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
-@media(max-width:520px){.navrc{display:none}.nav .brand b{font-size:1.02rem}.nav .brand small{font-size:.56rem}}
+@media(max-width:520px){.nav .brand small{display:none}}
 .nav ul{display:none;list-style:none;gap:4px}
 .nav ul a{display:block;padding:9px 14px;border-radius:99px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--mute);transition:.2s}
 .nav ul a:hover{color:var(--ink);background:var(--glass2)}
@@ -229,16 +227,15 @@ footer ul a:hover{color:var(--ink)}
 <header class="nav">
   <div class="wrap">
     <div class="bar glass">
-      <a class="brand" href="#top" aria-label="Rotary Blood Bank Goa home">
+      <a class="brand" href="#top" aria-label="Life Drop home">
         <img src="assets/mark.webp" alt="" width="36" height="36">
-        <div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div>
-        <span class="navrc"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="40" height="40"></span>
+        <div><b>Life<span>Drop</span></b><small>Goa's blood donor network</small></div>
       </a>
       <ul>
         <li><a href="#how">How it works</a></li>
         <li><a href="#live">Live requests</a></li>
         <li><a href="#compat">Who can donate</a></li>
-        <li><a href="#club">Our club</a></li>
+        <li><a href="#club">Supported by</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <a class="btn btn-primary btn-sm" href="app.html">Open app</a>
@@ -250,36 +247,35 @@ footer ul a:hover{color:var(--ink)}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow reveal">Rotary blood donor network</span>
+        <span class="eyebrow reveal">Goa's blood donor network</span>
         <h1 class="reveal">Be the bridge between a donor and <em class="grad-text">a life.</em></h1>
-        <p class="lead reveal">Rotary Blood Bank Goa connects voluntary blood donors with patients who need blood, across Rotary District 3170. Register once, and you'll be alerted when your blood group is needed nearby.</p>
+        <p class="lead reveal">Life Drop connects voluntary blood donors with patients who need blood, across Goa. Register once, and you'll be alerted when your blood group is needed nearby.</p>
         <div class="ctas reveal">
           <a class="btn btn-primary" href="app.html#/register">__HEART__ Become a donor</a>
           <a class="btn btn-ghost" href="app.html#/request">__DROP__ Request blood</a>
         </div>
         <div class="trust reveal">
-          <div class="rc"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="34" height="34"><div><b>Rotary Club of Bhatagram</b><span>An initiative of</span></div></div>
-          <div class="t">__SHIELD__ Verified by Rotary</div>
+          <div class="t">__SHIELD__ Every request verified</div>
           <div class="t">__CHECK__ Free, always</div>
         </div>
       </div>
 
-      <div class="stage reveal" aria-label="Preview of a Rotary Blood Bank Goa alert on a phone">
+      <div class="stage reveal" aria-label="Preview of a Life Drop alert on a phone">
         <div class="halo"></div>
         <div class="phone">
           <div class="screen">
             <div class="lock-t" id="lockT">9:41</div>
             <div class="lock-d" id="lockD">Tuesday, 15 December</div>
             <div class="notif n1">
-              <div class="h"><img src="assets/icon-192.png" alt="">ROTARY BLOOD BANK<span>now</span></div>
+              <div class="h"><img src="assets/icon-192.png" alt="">LIFE DROP<span>now</span></div>
               <b>O− blood needed · GMC Bambolim</b>
               <p>2 donors needed by tomorrow. Your blood group can help. Tap if you can donate.</p>
               <div class="acts"><i class="p">I can donate</i><i>View</i></div>
             </div>
             <div class="notif n2">
-              <div class="h"><img src="assets/icon-192.png" alt="">ROTARY BLOOD BANK<span>2d ago</span></div>
+              <div class="h"><img src="assets/icon-192.png" alt="">LIFE DROP<span>2d ago</span></div>
               <b>Blood donation camp · Sunday 9 AM</b>
-              <p>Rotary Club of Bhatagram, Bicholim.</p>
+              <p>Community hall, Bicholim. Walk in with an ID.</p>
             </div>
           </div>
         </div>
@@ -305,14 +301,14 @@ footer ul a:hover{color:var(--ink)}
       <div class="sec-h reveal">
         <span class="eyebrow">Simple by design</span>
         <h2>Three taps between a need and <em>a donor.</em></h2>
-        <p>No clutter: register, request, get alerted. Rotary volunteers verify every request before anyone is disturbed.</p>
+        <p>No clutter: register, request, get alerted. Volunteers verify every request before anyone is disturbed.</p>
       </div>
       <div class="bento">
         <article class="tile glass hl b-a reveal">
           <h3>One registration. A member card for life.</h3>
           <p>Sign up as a donor, a receiver or both. You get a member ID instantly, and your blood group stays on file for when it's needed.</p>
           <div class="idcard" aria-hidden="true">
-            <div class="top"><div class="brand"><b>Rotary Blood Bank</b></div><img src="assets/mark.webp" alt=""></div>
+            <div class="top"><div class="brand"><b>Life Drop</b></div><img src="assets/mark.webp" alt=""></div>
             <div class="chipx"></div>
             <div class="who"><b>Your Name</b><span>RS-7KQ2MX</span></div>
             <div class="grp">B+</div>
@@ -326,8 +322,8 @@ footer ul a:hover{color:var(--ink)}
         </article>
         <article class="tile glass hl b-c reveal">
           <div class="tic" style="color:var(--ok)">__SHIELD__</div>
-          <h3>Verified by Rotary</h3>
-          <p>A Rotary admin checks every request before donors are alerted. No spam, no fake calls.</p>
+          <h3>Verified by our team</h3>
+          <p>A Life Drop admin checks every request before donors are alerted. No spam, no fake calls.</p>
           <div class="shield-big"><span class="chip st-pending">Submitted</span><span class="chip st-approved"><span class="pulse-dot ok"></span>Verified</span></div>
         </article>
         <article class="tile glass hl b-d reveal">
@@ -339,7 +335,7 @@ footer ul a:hover{color:var(--ink)}
         <article class="tile glass hl b-e reveal">
           <div class="tic" style="color:var(--gold)">__CAL__</div>
           <h3>Know when you can give again</h3>
-          <p>Log your last donation and Rotary Blood Bank Goa counts down to your next eligible date: 90 days for men, 120 for women.</p>
+          <p>Log your last donation and Life Drop counts down to your next eligible date: 90 days for men, 120 for women.</p>
           <div class="ring-wrap"><div class="ring" style="--p:72"><b>25<small>days left</small></b></div><p class="small muted">You'll show as <b style="color:var(--ink)">available</b> again automatically.</p></div>
         </article>
       </div>
@@ -355,7 +351,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="steps">
         <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Mobile number, blood group and town. Your member ID is created instantly.</p></div>
         <div class="step glass reveal"><div class="num">02</div><h4>Raise a request</h4><p>Patient name and age, blood group, number of donors, hospital, type of operation, fresh blood or replacement, and the last date. Takes about a minute.</p></div>
-        <div class="step glass reveal"><div class="num">03</div><h4>Rotary verifies</h4><p>An admin checks the request with the family or hospital, then approves it and chooses who to alert.</p></div>
+        <div class="step glass reveal"><div class="num">03</div><h4>We verify</h4><p>An admin checks the request with the family or hospital, then approves it and chooses who to alert.</p></div>
         <div class="step glass reveal"><div class="num">04</div><h4>Donors respond</h4><p>Matching donors get an alert. Those who tap "I can donate" are shared with the family to coordinate.</p></div>
       </div>
     </div>
@@ -397,23 +393,7 @@ footer ul a:hover{color:var(--ink)}
     <div class="wrap">
       <div class="band glass reveal">
         <div class="ic">__HEART__</div>
-        <div><b>Voluntary and free, always.</b><p>Blood donation in India is voluntary and unpaid. Never pay or accept money for blood. Rotary Blood Bank Goa connects donors and families; every donation happens at a licensed blood bank.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="club" style="padding-top:20px">
-    <div class="wrap">
-      <div class="init glass hl reveal">
-        <figure class="ph"><img src="assets/president.jpg" alt="Rtn. Nikhil Jayant Dixit, President of Rotary Club of Bhatagram" loading="lazy" width="600" height="800"><figcaption><b>Rtn. Nikhil Jayant Dixit</b><span>President 2026–27</span></figcaption></figure>
-        <div>
-          <span class="eyebrow">An initiative of</span>
-          <h2>Rotary Club of <em>Bhatagram.</em></h2>
-          <p>Rotary Blood Bank Goa is a service project of Rotary Club of Bhatagram, Bicholim, built so that no family in our district has to search alone for blood. Rotarians verify every request and keep the donor network running.</p>
-          <div class="club"><img src="assets/rc-bhatagram-512.webp" alt="Rotary Club of Bhatagram logo" width="76" height="76"><div><b>Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
-          <p class="pres">Led by club President <b>Rtn. Nikhil Jayant Dixit</b> and the Board of Directors 2026–27.</p>
-          <a class="btn btn-ghost btn-sm" href="https://www.rcbhatagram.com" target="_blank" rel="noopener" style="margin-top:16px">Know more at rcbhatagram.com __RIGHT__</a>
-        </div>
+        <div><b>Voluntary and free, always.</b><p>Blood donation in India is voluntary and unpaid. Never pay or accept money for blood. Life Drop connects donors and families; every donation happens at a licensed blood bank.</p></div>
       </div>
     </div>
   </section>
@@ -424,9 +404,9 @@ footer ul a:hover{color:var(--ink)}
       <div class="faq">
         <details class="glass reveal"><summary>Who can donate blood?</summary><p>Generally, healthy adults aged 18 to 65 who weigh at least 45 kg. The blood bank does a short health check (including haemoglobin) before every donation and makes the final call.</p></details>
         <details class="glass reveal"><summary>How often can I donate?</summary><p>Whole blood: every 90 days for men and every 120 days for women. Add your last donation date in the app and it will tell you when you're eligible again.</p></details>
-        <details class="glass reveal"><summary>Is my phone number public?</summary><p>No. Your number is shared only with the patient's family, and only when you tap "I can donate" on a request. Rotary admins can see members to verify and coordinate.</p></details>
+        <details class="glass reveal"><summary>Is my phone number public?</summary><p>No. Your number is shared only with the patient's family, and only when you tap "I can donate" on a request. Life Drop admins can see members to verify and coordinate.</p></details>
         <details class="glass reveal"><summary>What's the difference between donor and receiver?</summary><p>Donors get alerts when their blood group is needed. Receivers can raise requests for a patient. You can choose both, and anyone registered can request blood.</p></details>
-        <details class="glass reveal"><summary>Is it only for Goa?</summary><p>Rotary Blood Bank Goa is built for all of Rotary District 3170. It starts with Rotary Club of Bhatagram in Bicholim, and other clubs in the district can join.</p></details>
+        <details class="glass reveal"><summary>Is it only for Goa?</summary><p>Life Drop is for all of Goa, North and South, every taluka. It is a free public service, funded by Rotary Club of Bhatagram.</p></details>
       </div>
     </div>
   </section>
@@ -435,25 +415,41 @@ footer ul a:hover{color:var(--ink)}
     <div class="wrap">
       <div class="cta reveal">
         <h2>One donation can help save <em class="grad-text">up to three lives.</em></h2>
-        <p>Join the Rotary Blood Bank Goa donor network today. It takes two minutes, and you'll only hear from us when someone needs your blood group.</p>
+        <p>Join the Life Drop donor network today. It takes two minutes, and you'll only hear from us when someone needs your blood group.</p>
         <div class="ctas"><a class="btn btn-primary" href="app.html#/register">Register now</a><a class="btn btn-ghost" href="app.html">Sign in with Google</a><button class="btn btn-gold hide" id="instL">__DOWNLOAD__ Install the app</button></div>
       </div>
     </div>
   </section>
+  <section id="club" style="padding-top:30px">
+    <div class="wrap">
+      <div class="init glass hl reveal">
+        <figure class="ph"><img src="assets/president.jpg" alt="Rtn. Nikhil Jayant Dixit, President of Rotary Club of Bhatagram" loading="lazy" width="600" height="800"><figcaption><b>Rtn. Nikhil Jayant Dixit</b><span>President 2026–27</span></figcaption></figure>
+        <div>
+          <span class="eyebrow">Funded by</span>
+          <h2>Rotary Club of <em>Bhatagram.</em></h2>
+          <p>Life Drop is a project funded by Rotary Club of Bhatagram, Bicholim: a free, independent platform for all of Goa, built so that no family has to search alone for blood. Club volunteers verify every request and keep the donor network running.</p>
+          <div class="club"><img src="assets/rc-bhatagram-512.webp" alt="Rotary Club of Bhatagram logo" width="76" height="76"><div><b>Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
+          <p class="pres">A project under club President <b>Rtn. Nikhil Jayant Dixit</b> and the Board of Directors 2026–27.</p>
+          <a class="btn btn-ghost btn-sm" href="https://www.rcbhatagram.com" target="_blank" rel="noopener" style="margin-top:16px">Know more at rcbhatagram.com __RIGHT__</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#top"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Rotary <span>Blood Bank</span></b><small>Goa · Rotary District 3170</small></div></a>
-        <div class="flogo"><img src="assets/logo-full.png" alt="Rotary Blood Bank Goa logo" width="682" height="637"></div>
-        <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span><br><span>President 2026–27: Rtn. Nikhil Jayant Dixit</span></div></div>
+        <a class="brand" href="#top"><img src="assets/mark.webp" alt="" width="36" height="36"><div><b>Life<span>Drop</span></b><small>Goa's blood donor network</small></div></a>
+        <div class="flogo"><img src="assets/logo-full.png" alt="Life Drop logo" width="685" height="473"></div>
+        <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>A project funded by Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span><br><span>President 2026–27: Rtn. Nikhil Jayant Dixit</span></div></div>
       </div>
-      <div><h5>Blood Bank</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
+      <div><h5>Life Drop</h5><ul><li><a href="app.html#/register">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
       <div><h5>Contact</h5><ul id="contact"></ul></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> Rotary Club of Bhatagram. Rotary Blood Bank Goa connects voluntary donors with patients; every donation happens at a licensed blood bank.</span><span id="pv"></span></div>
+    <div class="legal"><span>© <span id="yr"></span> Life Drop · a project funded by Rotary Club of Bhatagram. Life Drop connects voluntary donors with patients; every donation happens at a licensed blood bank.</span><span id="pv"></span></div>
   </div>
 </footer>
 

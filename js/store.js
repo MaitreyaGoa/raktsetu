@@ -91,7 +91,7 @@
         // Preview only: pretend Google returned an account.
         let g = null; try { g = JSON.parse(ls.get('rs_guser')); } catch (e) {}
         if (!g) { g = { uid: 'g' + id(), name: 'Preview Member', email: 'preview@example.com', photo: '' }; ls.set('rs_guser', JSON.stringify(g)); }
-        const u = db().users.find(x => x.uid === g.uid); if (u && u.active === false) throw new Error('This account is paused. Please contact the Rotary admin.');
+        const u = db().users.find(x => x.uid === g.uid); if (u && u.active === false) throw new Error('This account is paused. Please contact the Life Drop admin.');
         ls.set(SKEY, g.uid); emit(); return wait(strip(u) || null);
       },
       async authUser() { const id_ = meUid(); if (!id_) return null; let g = null; try { g = JSON.parse(ls.get('rs_guser')); } catch (e) {} return g && g.uid === id_ ? g : { uid: id_, name: '', email: '', photo: '' }; },
@@ -194,13 +194,13 @@
     const uid = () => firebase.auth().currentUser && firebase.auth().currentUser.uid;
     const friendly = e => {
       const c = (e && e.code) || '';
-      if (c.includes('unauthorized-domain')) return new Error('This website address is not yet allowed for Google sign-in. Please contact the Rotary admin.');
+      if (c.includes('unauthorized-domain')) return new Error('This website address is not yet allowed for Google sign-in. Please contact the Life Drop admin.');
       if (c.includes('network-request-failed')) return new Error('No internet connection. Please try again.');
       if (c.includes('email-already-in-use')) return new Error('This mobile number is already registered. Please sign in.');
       if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return new Error('Mobile number / email or password is incorrect.');
       if (c.includes('weak-password')) return new Error('Password must be at least 6 characters.');
       if (c.includes('too-many-requests')) return new Error('Too many attempts. Please wait a minute and try again.');
-      if (c.includes('permission-denied')) return new Error('Permission denied. Please contact the Rotary admin.');
+      if (c.includes('permission-denied')) return new Error('Permission denied. Please contact the Life Drop admin.');
       return e instanceof Error ? e : new Error(String(e));
     };
     const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { throw friendly(e); } };
@@ -218,7 +218,7 @@
           throw e;
         }
         const s = await db.collection('users').doc(auth.currentUser.uid).get();
-        if (s.exists && s.data().active === false) { await auth.signOut(); throw new Error('This account is paused. Please contact the Rotary admin.'); }
+        if (s.exists && s.data().active === false) { await auth.signOut(); throw new Error('This account is paused. Please contact the Life Drop admin.'); }
         return s.exists ? s.data() : null;
       }),
       async authUser() { const { auth } = await fb(); const u = auth.currentUser; return u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null; },
@@ -258,7 +258,7 @@
           try { await auth.signInWithPopup(prov); }
           catch (e) { const c = (e && e.code) || ''; if (c.includes('popup-closed') || c.includes('cancelled-popup')) return null; if (c.includes('popup-blocked')) { await auth.signInWithRedirect(prov); return null; } throw e; }
           const u = auth.currentUser;
-          if (!isAdminEmail(u.email) || !u.emailVerified) { const em = u.email; await auth.signOut(); throw new Error(em + ' is not a Rotary Blood Bank Goa admin. Sign in with ' + (C.admins || [])[0] + '.'); }
+          if (!isAdminEmail(u.email) || !u.emailVerified) { const em = u.email; await auth.signOut(); throw new Error(em + ' is not a Life Drop admin. Sign in with ' + (C.admins || [])[0] + '.'); }
           return { email: u.email };
         }),
         async logout() { const { auth } = await fb(); await auth.signOut(); },
