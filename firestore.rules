@@ -19,11 +19,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Blood requests: members raise them (pending); admins approve.
+    // Blood requests: admin review is paused, so members raise them straight as live ('approved').
     // Signed-in members can read live (approved) requests; owners read their own.
     match /requests/{id} {
       allow create: if activeMember() && request.resource.data.by == request.auth.uid
-        && request.resource.data.status == 'pending' && request.resource.data.units is int
+        && request.resource.data.status in ['pending', 'approved'] && request.resource.data.units is int
         && request.resource.data.units > 0 && request.resource.data.units <= 20;
       allow read: if isAdmin() || (activeMember() && (resource.data.status == 'approved' || resource.data.by == request.auth.uid));
       allow update: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid
@@ -42,9 +42,16 @@ service cloud.firestore {
     }
 
     // Alerts and announcements: no personal details, readable by anyone (landing page shows live ones).
+    // A member who raises a request also writes its 'matching donors' alert (the Cloud Function pushes it to phones).
     match /broadcasts/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isAdmin() || (activeMember() && request.resource.data.by == request.auth.uid
+        && request.resource.data.kind == 'request' && request.resource.data.audience == 'matching'
+        && request.resource.data.uids.size() == 0 && request.resource.data.city == ''
+        && getAfter(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.by == request.auth.uid);
+      allow update: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']));
+      allow delete: if isAdmin();
     }
     // Public counters for the landing page.
     match /meta/{doc} {

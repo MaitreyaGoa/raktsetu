@@ -24,6 +24,7 @@
   /* Who should see a broadcast */
   function relevant(b, me) {
     if (!me) return false;
+    if (b.by && b.by === me.uid) return false;   // never alert the person who raised the request
     if (b.uids && b.uids.includes(me.uid)) return true;
     if (b.city && me.city && b.city.toLowerCase() !== String(me.city).toLowerCase()) return false;
     const roles = me.roles || [];
@@ -120,12 +121,14 @@
         d.users = d.users.filter(x => x.uid !== a.uid); d.users.push(u); persist(); return wait(strip(u));
       },
       async logout() { ls.del(SKEY); emit(); },
+      async enablePush() { return false; },
       async me() { return strip(me()); },
       async updateMe(patch) { const u = me(); if (!u) throw new Error('Not signed in'); Object.assign(u, patch); persist(); return strip(u); },
       async createRequest(r) {
         const u = me(); const d = db();
-        const req = { ...r, id: id(), by: u.uid, byName: u.name, byCode: u.code, byMobile: u.mobile, status: 'pending', createdAt: now() };
-        d.requests.unshift(req); persist(); return wait(req.id);
+        // Admin review is paused: a request goes live at once and alerts all matching donors.
+        const req = { ...r, id: id(), by: u.uid, byName: u.name, byCode: u.code, byMobile: u.mobile, status: 'approved', createdAt: now(), approvedAt: now() };
+        d.requests.unshift(req); d.broadcasts.unshift({ ...makeBroadcast(req, { audience: 'matching' }, id()), by: u.uid }); persist(); return wait(req.id);
       },
       async myRequests() { const u = me(); return clone(db().requests.filter(r => r.by === u.uid)); },
       async liveRequests() { return clone(db().requests.filter(r => r.status === 'approved')); },
@@ -267,9 +270,13 @@
       async me() { const { db } = await fb(); if (!uid()) return null; const s = await db.collection('users').doc(uid()).get(); const d = s.exists ? s.data() : null; return d && d.active !== false ? d : null; },
       updateMe: guard(async patch => { const { db } = await fb(); await db.collection('users').doc(uid()).update(patch); return api.me(); }),
       createRequest: guard(async r => {
+        // Admin review is paused: the request goes live at once and a 'matching donors' alert is written with it.
+        // The Cloud Function (functions/index.js) turns that alert into a home-screen push on each matching donor's phone.
         const { db } = await fb(); const u = await api.me();
-        const ref = await db.collection('requests').add({ ...r, by: u.uid, byName: u.name, byCode: u.code, byMobile: u.mobile, status: 'pending', createdAt: now() });
-        return ref.id;
+        const ref = db.collection('requests').doc(); const bref = db.collection('broadcasts').doc();
+        const req = { ...r, by: u.uid, byName: u.name, byCode: u.code, byMobile: u.mobile, status: 'approved', createdAt: now(), approvedAt: now() };
+        const batch = db.batch(); batch.set(ref, req); batch.set(bref, { ...makeBroadcast({ ...req, id: ref.id }, { audience: 'matching' }, bref.id), by: u.uid });
+        await batch.commit(); return ref.id;
       }),
       async myRequests() { const { db } = await fb(); return docs(await db.collection('requests').where('by', '==', uid()).get()).sort((a, b) => b.createdAt - a.createdAt); },
       async liveRequests() { const { db } = await fb(); return docs(await db.collection('requests').where('status', '==', 'approved').get()); },
@@ -281,7 +288,26 @@
       }),
       async hasResponded(id) { const { db } = await fb(); try { return (await db.collection('requests').doc(id).collection('responses').doc(uid()).get()).exists; } catch (e) { return false; } },
       async responses(id) { const { db } = await fb(); try { return docs(await db.collection('requests').doc(id).collection('responses').get()); } catch (e) { return []; } },
-      closeMyRequest: guard(async (id, status) => { const { db } = await fb(); await db.collection('requests').doc(id).update({ status, closedAt: now() }); }),
+      closeMyRequest: guard(async (id, status) => {
+        const { db } = await fb(); await db.collection('requests').doc(id).update({ status, closedAt: now() });
+        const bs = await db.collection('broadcasts').where('requestId', '==', id).where('by', '==', uid()).get();
+        await Promise.all(bs.docs.map(d => d.ref.update({ active: false }).catch(() => {})));
+      }),
+      // Home-screen alerts: register this phone with Firebase Cloud Messaging and save its token on the member.
+      async enablePush() {
+        const vapid = (C.push && C.push.vapidKey) || ''; if (!vapid || !uid() || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+        try {
+          const { db, FV } = await fb();
+          if (!firebase.messaging) await load(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging-compat.js`);
+          if (firebase.messaging.isSupported && !firebase.messaging.isSupported()) return false;
+          const reg = await navigator.serviceWorker.register('sw.js');
+          const token = await firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+          if (!token) return false;
+          await db.collection('users').doc(uid()).update({ fcmTokens: FV.arrayUnion(token), pushAt: now() });
+          return true;
+        } catch (e) { console.warn('push', e); return false; }
+      },
       async feed() { const { db } = await fb(); const u = await api.me(); const s = await db.collection('broadcasts').orderBy('createdAt', 'desc').limit(60).get(); return docs(s).filter(b => relevant(b, u)); },
       async publicStats() { const { db } = await fb(); try { const s = await db.collection('meta').doc('stats').get(); return s.exists ? s.data() : computeStats([], []); } catch (e) { return computeStats([], []); } },
       async publicLive() { const { db } = await fb(); try { return docs(await db.collection('broadcasts').where('active', '==', true).limit(30).get()).filter(b => b.kind === 'request').sort((a, b) => b.createdAt - a.createdAt); } catch (e) { return []; } },

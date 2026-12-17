@@ -19,19 +19,31 @@ assets/               RaktSetu logo + icons, club logo, self-hosted fonts
 
 ## How it works
 
-1. **Register** as Donor, Receiver or Both (Google, or mobile number + password). Each member gets an ID like `RS-7KQ2MX` and a member card.
-2. **Request blood**: patient, blood group, component, units, needed-by date, urgency, hospital, town, contact.
-3. **Admin verifies** the request (Pending tab), then **Approve & notify**: matching donors (red-cell compatible, available), all donors, all receivers, everyone, or hand-picked donors, optionally only in the patient's town.
-4. Members see the alert in **Alerts** (and as a phone notification when allowed). Donors tap **I can donate**; their name and number go to the family, who see them on the request page with Call / WhatsApp buttons.
-5. Family or admin marks it **Fulfilled**; alerts stop.
+1. **Register** as Donor, Receiver or Both (Google, or mobile number + password). Required: name, mobile, gender, age, town, blood group. Each member gets an ID like `RS-7KQ2MX` and a member card.
+2. **Profile (optional, any time later):** personal details, donor details (times donated, weight, platelets), health & travel (last travel abroad + country, last tattoo/piercing, last surgery/major illness, conditions, medicines), availability (how far they can travel, best time to call), contacts (alternate, emergency contact) and Rotary membership. A completeness ring nudges members to fill these in.
+3. **Request blood**: patient, blood group, donors needed, hospital, operation, last date, fresh/replacement, town, contact.
+4. **Admin review is paused.** The request goes live at once and a *matching donors* alert is written with it (compatible blood group, donor role, available; never the requester).
+5. Donors see it in **Alerts** and, once home-screen alerts are set up (below), as a **phone notification even when the app is closed**. They tap **I can donate**; their name and number go to the family, who see them on the request page with Call / WhatsApp buttons.
+6. Family marks it **Fulfilled**; alerts stop.
 
 Donor eligibility: last donation + 90 days (men) / 120 days (women) is shown as a countdown.
+
+## Home-screen alerts (push) — one-time setup
+
+The app saves each phone's Firebase Cloud Messaging token when the member taps **Turn on alerts**; the Cloud Function in `functions/` sends the push whenever an alert is created.
+
+1. Firebase console → upgrade project **rotary-blood-bank-goa** to the **Blaze** plan (add a billing card; usage at this scale stays in the free tier — set a budget alert of ₹100 to be safe).
+2. Project settings → **Cloud Messaging** → Web configuration → **Generate key pair**. Paste the key into `js/config.js` → `push.vapidKey`, commit.
+3. On a computer with Node.js 20: `npm i -g firebase-tools`, `firebase login`, then in this repo: `cd functions && npm install && cd .. && firebase deploy --only functions,firestore:rules`.
+4. Bump `VERSION` in `sw.js` whenever files change.
+
+iPhone: web push works only after the member adds Life Drop to the Home Screen (iOS 16.4+) and turns on alerts from the installed app.
 
 ## Live (since 16 Dec 2026)
 
 Firebase project **rotary-blood-bank-goa** (Firestore in asia-south1 Mumbai, rules from `firestore.rules`, authorised domains rcbloodbank.com + www). Keys are in `js/config.js`.
 
-**Members sign in with Google or with mobile number + password.**
+**Members sign in with Google or with mobile number + password.** Firestore rules must be the current `firestore.rules` (requests go live directly; requesters write their own alert).
 - **Continue with Google**, or **mobile number + password** (Sign in / New account tabs on the welcome screen). First-timers then fill a short profile (role, name, mobile, gender, age, town, blood group).
 - Mobile accounts use Firebase's Email/Password provider with `<10-digit-mobile>@members.raktsetu.app` as the login (`loginDomain` in `js/config.js`). No SMS or email is sent, so it is free. **Firebase console → Authentication → Sign-in method → Email/Password must be Enabled.**
 - Forgotten password: the member contacts the admin; in Firebase console → Authentication → Users, find `<mobile>@members.raktsetu.app` → Reset password / delete so they can re-register.

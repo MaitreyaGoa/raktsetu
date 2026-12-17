@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Drop · Goa's blood donor network</title>
-<meta name="claude:search" content="Life Drop is a blood donor network web app for Goa. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="claude:search" content="Life Drop is a blood donor network web app for Goa. Visitors register as donors or receivers, raise blood requests, and receive alerts; requests go live at once and alert matching donors on their home screen. Dark crimson glassmorphism design with bento grids.">
 <meta name="description" content="Life Drop connects voluntary blood donors with patients who need blood across Goa. An initiative of Rotary Club of Bhatagram.">
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -256,7 +256,7 @@ footer ul a:hover{color:var(--ink)}
           <a class="btn btn-ghost" href="app.html#/request">__DROP__ Request blood</a>
         </div>
         <div class="trust reveal">
-          <div class="t">__SHIELD__ Every request verified</div>
+          <div class="t">__ZAP__ Donors alerted instantly</div>
           <div class="t">__CHECK__ Free, always</div>
         </div>
       </div>
@@ -302,7 +302,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="sec-h reveal">
         <span class="eyebrow">Simple by design</span>
         <h2>Three taps between a need and <em>a donor.</em></h2>
-        <p>No clutter: register, request, get alerted. Volunteers verify every request before anyone is disturbed.</p>
+        <p>No clutter: register, request, get alerted. Only donors whose blood group matches are alerted, so nobody is disturbed for nothing.</p>
       </div>
       <div class="bento">
         <article class="tile glass hl b-a reveal">
@@ -323,9 +323,9 @@ footer ul a:hover{color:var(--ink)}
         </article>
         <article class="tile glass hl b-c reveal">
           <div class="tic" style="color:var(--ok)">__SHIELD__</div>
-          <h3>Verified by our team</h3>
-          <p>A Life Drop admin checks every request before donors are alerted. No spam, no fake calls.</p>
-          <div class="shield-big"><span class="chip st-pending">Submitted</span><span class="chip st-approved"><span class="pulse-dot ok"></span>Verified</span></div>
+          <h3>Straight to the right donors</h3>
+          <p>The moment a request is raised, every compatible, available donor gets a notification on their phone's home screen.</p>
+          <div class="shield-big"><span class="chip st-pending">Raised</span><span class="chip st-approved"><span class="pulse-dot ok"></span>Donors alerted</span></div>
         </article>
         <article class="tile glass hl b-d reveal">
           <div class="tic" style="color:var(--rose)">__BELL__</div>
@@ -350,10 +350,10 @@ footer ul a:hover{color:var(--ink)}
         <h2>From request to <em>donation</em>, in four steps.</h2>
       </div>
       <div class="steps">
-        <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Mobile number, blood group and town. Your member ID is created instantly.</p></div>
+        <div class="step glass reveal"><div class="num">01</div><h4>Register</h4><p>Donor, receiver or both. Google or mobile number, blood group and town. Your member ID is created instantly.</p></div>
         <div class="step glass reveal"><div class="num">02</div><h4>Raise a request</h4><p>Patient name and age, blood group, number of donors, hospital, type of operation, fresh blood or replacement, and the last date. Takes about a minute.</p></div>
-        <div class="step glass reveal"><div class="num">03</div><h4>We verify</h4><p>An admin checks the request with the family or hospital, then approves it and chooses who to alert.</p></div>
-        <div class="step glass reveal"><div class="num">04</div><h4>Donors respond</h4><p>Matching donors get an alert. Those who tap "I can donate" are shared with the family to coordinate.</p></div>
+        <div class="step glass reveal"><div class="num">03</div><h4>Donors alerted</h4><p>The request goes live at once. Every compatible, available donor gets a notification on their phone, even with the app closed.</p></div>
+        <div class="step glass reveal"><div class="num">04</div><h4>Donors respond</h4><p>Donors who tap "I can donate" appear on the request page with Call and WhatsApp buttons, so the family can coordinate.</p></div>
       </div>
     </div>
   </section>
@@ -384,7 +384,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="sec-h reveal">
         <span class="eyebrow">Live now</span>
         <h2>Requests that need <em>you</em> today.</h2>
-        <p>Verified requests open right now. Patient and contact details are visible only inside the app to matching donors.</p>
+        <p>Requests open right now. Patient and contact details are visible only inside the app to matching donors.</p>
       </div>
       <div class="live-grid" id="liveGrid"><div class="skel" style="height:190px"></div><div class="skel" style="height:190px"></div><div class="skel" style="height:190px"></div></div>
     </div>
@@ -405,7 +405,7 @@ footer ul a:hover{color:var(--ink)}
       <div class="faq">
         <details class="glass reveal"><summary>Who can donate blood?</summary><p>Generally, healthy adults aged 18 to 65 who weigh at least 45 kg. The blood bank does a short health check (including haemoglobin) before every donation and makes the final call.</p></details>
         <details class="glass reveal"><summary>How often can I donate?</summary><p>Whole blood: every 90 days for men and every 120 days for women. Add your last donation date in the app and it will tell you when you're eligible again.</p></details>
-        <details class="glass reveal"><summary>Is my phone number public?</summary><p>No. Your number is shared only with the patient's family, and only when you tap "I can donate" on a request. Life Drop admins can see members to verify and coordinate.</p></details>
+        <details class="glass reveal"><summary>Is my phone number public?</summary><p>No. Your number is shared only with the patient's family, and only when you tap "I can donate" on a request. The Life Drop team at Rotary Club of Bhatagram can see member details to coordinate.</p></details>
         <details class="glass reveal"><summary>What's the difference between donor and receiver?</summary><p>Donors get alerts when their blood group is needed. Receivers can raise requests for a patient. You can choose both, and anyone registered can request blood.</p></details>
         <details class="glass reveal"><summary>Is it only for Goa?</summary><p>Life Drop is for all of Goa, North and South, every taluka. It is a free public service, an initiative of Rotary Club of Bhatagram.</p></details>
       </div>
@@ -428,7 +428,7 @@ footer ul a:hover{color:var(--ink)}
         <div>
           <span class="eyebrow">An initiative of</span>
           <h2>Rotary Club of <em>Bhatagram.</em></h2>
-          <p>Life Drop is an initiative of Rotary Club of Bhatagram, Bicholim: a free, independent platform for all of Goa, built so that no family has to search alone for blood. Club volunteers verify every request and keep the donor network running.</p>
+          <p>Life Drop is an initiative of Rotary Club of Bhatagram, Bicholim: a free, independent platform for all of Goa, built so that no family has to search alone for blood. Club volunteers keep the donor network running.</p>
           <a class="btn btn-ghost btn-sm" href="https://www.rcbhatagram.com" target="_blank" rel="noopener" style="margin-top:16px">Know more at rcbhatagram.com __RIGHT__</a>
         </div>
       </div>
@@ -445,7 +445,7 @@ footer ul a:hover{color:var(--ink)}
         <div class="flogo"><img src="assets/logo-full.png" alt="Life Drop logo" width="685" height="473"></div>
         <div class="rc-line"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo" width="52" height="52"><div><b>An initiative of Rotary Club of Bhatagram</b><span>Rotary District 3170 · Bicholim, Goa</span></div></div>
       </div>
-      <div><h5>Life Drop</h5><ul><li><a href="app.html#/welcome?new=1">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li><li><a href="admin.html">Admin</a></li></ul></div>
+      <div><h5>Life Drop</h5><ul><li><a href="app.html#/welcome?new=1">Register</a></li><li><a href="app.html#/request">Request blood</a></li><li><a href="app.html#/login">Sign in</a></li></ul></div>
       <div><h5>Contact</h5><ul id="contact"></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr"></span> Life Drop · an initiative of Rotary Club of Bhatagram. Life Drop connects voluntary donors with patients; every donation happens at a licensed blood bank.</span><span id="pv"></span></div>

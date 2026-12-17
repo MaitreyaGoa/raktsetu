@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Drop · App</title>
-<meta name="claude:search" content="Life Drop is a blood donor network web app for Goa. Visitors register as donors or receivers, raise blood requests, and receive alerts; admins verify requests and notify matching donors. Dark crimson glassmorphism design with bento grids.">
+<meta name="claude:search" content="Life Drop is a blood donor network web app for Goa. Visitors register as donors or receivers, raise blood requests, and receive alerts; requests go live at once and alert matching donors. Dark crimson glassmorphism design with bento grids.">
 <meta name="theme-color" content="#09060D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -145,6 +145,28 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06)}
 .mseg button{height:38px;border-radius:10px;font-weight:700;font-size:.86rem;color:var(--mute)}.mseg button.on{background:rgba(255,255,255,.14);color:var(--ink)}
 .mform{display:grid;gap:10px;text-align:left}.mform .field span{font-size:.78rem}
+.phero{padding:24px 20px 18px;text-align:center;position:relative;overflow:hidden}
+.phero::after{content:"";position:absolute;left:-20%;right:-20%;top:-60%;height:120%;background:radial-gradient(closest-side,rgba(255,77,109,.28),transparent);pointer-events:none}
+.pav{position:relative;width:92px;height:92px;margin:0 auto 12px;z-index:1}
+.pav img,.pav>span{width:92px;height:92px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:2rem;font-weight:800;background:linear-gradient(145deg,#FF5A72,#9F1239);box-shadow:0 0 0 4px rgba(255,255,255,.08),0 18px 40px -14px rgba(225,29,72,.8)}
+.pav i{position:absolute;right:-6px;bottom:-2px;font-style:normal;font-weight:800;font-size:.82rem;padding:5px 9px;border-radius:99px;background:linear-gradient(135deg,#FFD27A,#F7A81B);color:#2A1700;box-shadow:0 6px 14px -4px rgba(0,0,0,.6)}
+.phero h1{font-size:1.6rem;letter-spacing:-.03em;position:relative;z-index:1}
+.pcode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;font-size:.8rem;color:var(--mute);margin-top:2px;position:relative;z-index:1}
+.pchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.chip.gold{background:rgba(247,168,27,.16);border-color:rgba(247,168,27,.4);color:#FFD27A}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--line);padding-top:14px;position:relative;z-index:1}
+.pstats div+div{border-left:1px solid var(--line)}.pstats b{display:block;font-size:1.25rem;letter-spacing:-.02em}.pstats span{font-size:.72rem;color:var(--mute)}
+.pcomp{display:flex;gap:14px;align-items:center;padding:14px 16px;margin-top:14px;width:100%;text-align:left;border-color:rgba(247,168,27,.35)}
+.pcomp .tx{flex:1}.pcomp b{display:block;font-size:.95rem}.pcomp .tx span{font-size:.8rem;color:var(--mute)}.pcomp>svg{width:18px;height:18px;color:var(--faint)}
+.pring{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}
+.pring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#1a0d17}.pring b{position:relative;font-size:.8rem}
+.psec{padding:4px 16px 6px}
+.psec header{display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.psec header b{flex:1;font-size:.98rem}
+.psec .pi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,77,109,.14);color:var(--rose)}.psec .pi svg{width:17px;height:17px}
+.pedit{display:inline-flex;gap:5px;align-items:center;font-size:.8rem;font-weight:700;color:var(--rose)}.pedit svg{width:14px;height:14px}
+.pr{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.pr:last-child{border-bottom:0}.pr span{color:var(--mute)}.pr b{font-weight:650;text-align:right}.pr b.add{color:var(--faint);font-weight:600}.pr b.ok{color:#6EE7B7}
 .gwho{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;margin-bottom:18px}
 .gwho img,.gwho>span{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--glass3);font-weight:800}
 .gwho b{display:block;font-size:.92rem}.gwho div span{font-size:.78rem;color:var(--mute)}
@@ -310,7 +332,7 @@ async function vRegister(){
         ${donor?`<label class="field"><span>Last blood donation</span><input class="input" type="date" name="last" max="${new Date().toISOString().slice(0,10)}" value="${esc(st.lastDonation||'')}" ${st.never?'disabled':''}></label>
         <label class="check"><input type="checkbox" id="never" ${st.never?'checked':''}> I haven't donated before / don't remember</label>
         <label class="check"><input type="checkbox" required> I'm donating voluntarily. I will not ask for or accept money for blood.</label>`:''}
-        <label class="check"><input type="checkbox" required> I agree that Life Drop admins can see my details, and that my name and number are shared with a patient's family when I respond to a request.</label>
+        <label class="check"><input type="checkbox" required> I agree that Rotary Club of Bhatagram's Life Drop team can see my details, and that my name and number are shared with a patient's family when I respond to a request.</label>
         <div class="row2"><button type="button" class="btn btn-ghost" id="prev">Back</button><button class="btn btn-primary" id="go">Finish</button></div>
       </form>`;
     }
@@ -332,7 +354,7 @@ async function vRegister(){
 async function vCard(){
   B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">You're in, <em>${esc(first(ME.name))}.</em></h1><p class="muted" style="margin-bottom:22px">This is your Life Drop member card. Your ID is <b style="color:var(--ink)">${esc(ME.code)}</b>.</p></div>
   ${memberCard(ME)}
-  <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button>${window.PWA&&PWA.canInstall()?`<button class="btn btn-ghost btn-block" id="instc">${icon('download')}Install the app</button>`:''}<a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a></div>
+  <div class="actions"><button class="btn btn-gold btn-block" id="alerts">${icon('bell')}Turn on alerts</button>${window.PWA&&PWA.canInstall()?`<button class="btn btn-ghost btn-block" id="instc">${icon('download')}Install the app</button>`:''}<a class="btn btn-primary btn-block" href="#/home">Go to my dashboard</a><a class="btn btn-block" href="#/profile" style="color:var(--gold)">${icon('edit')}Add more details (optional)</a></div>
   <p class="tiny faint" style="text-align:center;margin-top:14px">Tip: take a screenshot of your card, and install the app so alerts reach your home screen.</p>`;
   $('#alerts').onclick=askPermission; $('#instc')?.addEventListener('click',()=>PWA.install());
 }
@@ -348,9 +370,10 @@ async function vHome(){
     <div class="txt"><b>${ME.available===false?'Not taking alerts':el.ok?'Ready to donate':'Resting'}</b><span>${el.text}</span></div>
     <label class="switch" title="Available for alerts"><input type="checkbox" id="av" ${ME.available!==false?'checked':''}><i></i></label></div>`:''}
   <div class="quick" style="margin-top:14px">
-    <a class="qt red" href="#/request"><span class="qi">${icon('plus')}</span><div><b>Request blood</b><span>Verified by our team</span></div></a>
+    <a class="qt red" href="#/request"><span class="qi">${icon('plus')}</span><div><b>Request blood</b><span>Alerts matching donors</span></div></a>
     <a class="qt glass" href="#/alerts"><span class="qi" style="background:rgba(247,168,27,.16);color:var(--gold)">${icon('bell')}</span><div><b>${unread?unread+' new':'Alerts'}</b><span>${feed.length} total</span></div></a>
   </div>
+  ${completeness(ME)<50?`<a class="pcomp glass" href="#/profile" style="text-decoration:none"><div class="pring" style="--p:${completeness(ME)}"><b>${completeness(ME)}%</b></div><div class="tx"><b>Complete your profile</b><span>Add travel, health and availability details. It takes a minute.</span></div>${icon('right')}</a>`:''}
   ${mine.length?`<h2 class="s">My requests</h2><div class="stack">${mine.slice(0,3).map(r=>reqCard(r,null)).join('')}</div>`:''}
   <h2 class="s">Open requests <a href="#/live">See all</a></h2>
   <div class="stack">${sorted.length?sorted.slice(0,4).map(r=>reqCard(r,ME)).join(''):`<div class="glass empty">${icon('heart')}No open requests right now.</div>`}</div>`;
@@ -365,7 +388,7 @@ async function vLive(){
     $('#ll').innerHTML = f==='mine' ? (mine.length?mine.map(r=>reqCard(r,null)).join(''):`<div class="glass empty">${icon('drop')}You haven't raised any requests.<br><a class="btn btn-primary btn-sm" style="margin-top:14px" href="#/request">Request blood</a></div>`)
       : (list.length?list.map(r=>reqCard(r,ME)).join(''):`<div class="glass empty">${icon('heart')}${f==='match'?'No open requests match your blood group right now.':'No open requests right now.'}</div>`);
   };
-  B().innerHTML=`<h1 class="t">Blood <em>requests</em></h1><p class="muted small" style="margin-bottom:16px">Verified by Life Drop admins.</p>
+  B().innerHTML=`<h1 class="t">Blood <em>requests</em></h1><p class="muted small" style="margin-bottom:16px">Live requests from families across Goa.</p>
   <div class="seg" id="fs" style="margin-bottom:16px"><button data-v="match">For ${esc(ME.bloodGroup)}</button><button data-v="all">All open</button><button data-v="mine">Mine</button></div><div class="stack" id="ll"></div>`;
   seg($('#fs'),f,v=>{f=v;draw();}); draw();
 }
@@ -373,7 +396,7 @@ const OPS=['Surgery','Delivery / C-section','Accident / trauma','Cancer treatmen
 async function vRequest(){
   const st={bloodGroup:'',units:1,urgency:'Urgent',donationType:''};
   const tmr=new Date(Date.now()+RS.DAY).toISOString().slice(0,10), today=new Date().toISOString().slice(0,10);
-  B().innerHTML=`<a class="back" href="#/home">${icon('left')}Back</a><h1 class="t">Request <em>blood</em></h1><p class="muted small" style="margin-bottom:20px">A Life Drop admin will verify this and alert matching donors.</p>
+  B().innerHTML=`<a class="back" href="#/home">${icon('left')}Back</a><h1 class="t">Request <em>blood</em></h1><p class="muted small" style="margin-bottom:20px">As soon as you send this, every matching donor gets an alert on their phone, and you'll see who responds.</p>
   <form class="form" id="f">
     <div class="row2"><label class="field" style="grid-column:span 1"><span>Name of the patient <b>*</b></span><input class="input" name="patient" required placeholder="e.g. Sunita Gawas"></label>
     <label class="field"><span>Age <b>*</b></span><input class="input" name="patientAge" type="number" min="0" max="120" inputmode="numeric" required placeholder="Years"></label></div>
@@ -392,7 +415,7 @@ async function vRequest(){
     <div class="field"><span>Urgency</span><select class="input" name="urgency"><option>Urgent</option><option>Emergency</option><option>Planned</option></select></div></div>
     <datalist id="towns2">${GOA.map(t=>`<option value="${t}">`).join('')}</datalist>
     <label class="field"><span>Note for donors (optional)</span><textarea class="input" name="note" placeholder="Ward / bed number, where to report, timings…"></textarea></label>
-    <div class="hint">${icon('info')}<div>Requests are checked by our team before going live, usually within the hour. In an emergency, also call the hospital's blood bank directly.</div></div>
+    <div class="hint">${icon('info')}<div>Your request goes live immediately. Please share only genuine requests. In an emergency, also call the hospital's blood bank directly.</div></div>
     <button class="btn btn-primary btn-block" id="go">${icon('send')}Send request</button>
   </form>`;
   groupPicker($('#gp'),'',v=>st.bloodGroup=v); seg($('#ds'),'',v=>st.donationType=v);
@@ -406,11 +429,12 @@ async function vRequest(){
       location.hash='#/sent/'+id; }catch(err){toast('Could not send',err.message,'err');b.disabled=false;b.innerHTML=icon('send')+'Send request';}};
 }
 async function vSent(id){
-  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">Request <em>sent.</em></h1><p class="muted" style="margin-bottom:22px">A Life Drop admin will verify it and alert matching donors. You'll see donors who respond on the request page.</p></div>
+  B().innerHTML=`<div class="success"><div class="okc">${icon('check')}</div><h1 class="t">Request <em>is live.</em></h1><p class="muted" style="margin-bottom:22px">Every matching donor has been alerted on their phone. Donors who can help will appear on your request page with Call and WhatsApp buttons.</p></div>
   <div class="glass" style="padding:18px;display:grid;gap:14px">
-    ${['Submitted','Verified','Donors alerted','Donors respond'].map((s,i)=>`<div style="display:flex;gap:12px;align-items:center"><span class="chip ${i===0?'st-approved':''}" style="width:30px;justify-content:center;padding:0">${i===0?icon('check'):i+1}</span><b style="font-weight:${i===0?800:500};color:${i===0?'var(--ink)':'var(--mute)'}">${s}</b></div>`).join('')}
+    ${[['Request raised',1],['Matching donors alerted',1],['Donors respond',0],['Donation done',0]].map(([s,d],i)=>`<div style="display:flex;gap:12px;align-items:center"><span class="chip ${d?'st-approved':''}" style="width:30px;justify-content:center;padding:0">${d?icon('check'):i+1}</span><b style="font-weight:${d?800:500};color:${d?'var(--ink)':'var(--mute)'}">${s}</b></div>`).join('')}
   </div>
-  <div class="actions"><a class="btn btn-primary btn-block" href="#/req/${esc(id)}">View my request</a><a class="btn btn-ghost btn-block" href="#/home">Back to home</a></div>`;
+  <div class="actions"><a class="btn btn-primary btn-block" href="#/req/${esc(id)}">View my request</a><button class="btn btn-ghost btn-block" id="shr">${icon('share')}Share on WhatsApp too</button><a class="btn btn-block" style="color:var(--mute)" href="#/home">Back to home</a></div>`;
+  $('#shr').onclick=async()=>{ const r=await RS.getRequest(id); if(!r) return; const msg=`Life Drop: ${r.bloodGroup} blood needed. ${r.units} donor(s) at ${r.hospital}, ${r.city}, by ${fmtShort(r.neededBy)}. Can you help? ${location.href.split('#')[0]}#/req/${id}`; window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); };
 }
 async function vReq(id){
   const r=await RS.getRequest(id);
@@ -466,33 +490,104 @@ async function vAlerts(){
   $('#perm')?.addEventListener('click',askPermission);
   setLS(seenKey(),String(Date.now())); updateDot();
 }
+/* ---------- profile ---------- */
+// Optional details members can add after sign-up. Keys are stored as flat fields on users/{uid}.
+const PF={
+  personal:{t:'Personal details',i:'user',f:[
+    ['name','Full name','text',1],['gender','Gender','seg:M=Male|F=Female|O=Other',1],['age','Age','number',1],['city','Town / city','town',1],
+    ['area','Area / village','text'],['occupation','Occupation','text'],['contactEmail','Email','email']]},
+  donor:{t:'Donor details',i:'drop',f:[
+    ['bloodGroup','Blood group','group',1],['roles','I am a','roles',1],['lastDonation','Last blood donation','date'],
+    ['timesDonated','Times donated so far','number'],['weight','Weight (kg)','number'],['platelets','Willing to donate platelets / plasma','seg:Yes=Yes|No=No|Maybe=Not sure']]},
+  health:{t:'Health & travel',i:'plane',note:'Blood banks ask these before every donation. Filling them in saves time and helps us call the right donors. Only the Life Drop team at Rotary Club of Bhatagram can see them.',f:[
+    ['lastAbroad','Last travel abroad (date of return)','date'],['abroadCountry','Country visited','text'],
+    ['lastTattoo','Last tattoo / piercing','date'],['lastSurgery','Last surgery or major illness','date'],
+    ['conditions','Medical conditions, if any','text',0,'e.g. diabetes, BP, thyroid'],['medicines','Regular medicines, if any','text']]},
+  avail:{t:'Availability',i:'clock',f:[
+    ['travelRange','Can travel to donate','sel:|Within my town|Within my taluka|Anywhere in Goa'],
+    ['callTime','Best time to call','sel:|Any time|Morning|Afternoon|Evening|Night (emergencies only)']]},
+  contacts:{t:'Contacts',i:'phone',f:[
+    ['mobile','Mobile number','tel',1],['altMobile','Alternate number','tel'],['emergencyName','Emergency contact name','text'],['emergencyMobile','Emergency contact number','tel']]},
+  rotary:{t:'Rotary',i:'star',f:[
+    ['rotarian','Are you a Rotarian / Rotaractor?','seg:Yes=Yes|No=No'],['rotaryClub','Club name','text',0,'e.g. Rotary Club of Bhatagram']]}
+};
+const OPTIONAL=Object.values(PF).flatMap(s=>s.f.filter(x=>!x[3]).map(x=>x[0])).filter(k=>k!=='rotaryClub');
+const filled=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
+function completeness(u){ const n=OPTIONAL.filter(k=>filled(u[k])).length; return Math.round(n/OPTIONAL.length*100); }
+function pfShow(u,k,type){
+  const v=u[k]; if(k==='roles') return (v||[]).map(r=>r==='donor'?'Donor':'Receiver').join(' & ');
+  if(!filled(v)) return '';
+  if(k==='gender') return {M:'Male',F:'Female',O:'Other'}[v]||v;
+  if(type==='date') return fmtDate(v);
+  if(k==='weight') return v+' kg'; if(k==='age') return v+' yrs';
+  if(k==='mobile'||k==='altMobile'||k==='emergencyMobile') return '+91 '+v;
+  return String(v);
+}
+function pfInput(u,[k,label,type,req,ph]){
+  const v=k==='roles'?'':esc(u[k]??''); const rq=req?' <b>*</b>':''; const today=new Date().toISOString().slice(0,10);
+  if(type.startsWith('seg:')) return `<div class="field"><span>${label}${rq}</span><div class="seg" data-k="${k}">${type.slice(4).split('|').map(o=>{const[a,b]=o.split('=');return `<button data-v="${a}">${b}</button>`;}).join('')}</div></div>`;
+  if(type.startsWith('sel:')) return `<label class="field"><span>${label}${rq}</span><select class="input" name="${k}">${type.slice(4).split('|').map(o=>`<option value="${o}" ${o===u[k]?'selected':''}>${o||'Choose…'}</option>`).join('')}</select></label>`;
+  if(type==='group') return `<div class="field"><span>${label}${rq}</span><div class="groups" id="pgp"></div></div>`;
+  if(type==='roles') return `<div class="field"><span>${label}${rq}</span><div class="seg" data-k="roles"><button data-v="donor">Donor</button><button data-v="receiver">Receiver</button><button data-v="both">Both</button></div></div>`;
+  const ro=k==='mobile'&&u.login==='mobile'?'readonly':'';
+  const t=type==='town'?'text':type, extra=type==='date'?`max="${today}"`:type==='number'?'min="0" inputmode="numeric"':type==='tel'?'inputmode="numeric" placeholder="10-digit mobile"':'';
+  return `<label class="field"><span>${label}${rq}${ro?' (your sign-in)':''}</span><input class="input" name="${k}" type="${t}" value="${v}" ${type==='town'?'list="towns"':''} ${extra} ${ph?`placeholder="${esc(ph)}"`:''} ${req?'required':''} ${ro}></label>`;
+}
+function editSection(key){
+  const S=PF[key], st={};
+  UI.modal(`<h3>${S.t}</h3>${S.note?`<p class="muted small" style="margin:4px 0 0">${S.note}</p>`:''}
+    <form class="form" id="pe" style="margin-top:16px">${S.f.map(f=>pfInput(ME,f)).join('')}
+    <datalist id="towns">${GOA.map(t=>`<option value="${t}">`).join('')}</datalist>
+    <div class="row2"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`,(m,close)=>{
+    $$('.seg[data-k]',m).forEach(el=>{ const k=el.dataset.k; const cur=k==='roles'?((ME.roles||[]).length>1?'both':(ME.roles||[])[0]):ME[k]; st[k]=cur; seg(el,cur||'',v=>st[k]=v); });
+    if($('#pgp',m)){ st.bloodGroup=ME.bloodGroup; groupPicker($('#pgp',m),ME.bloodGroup,v=>st.bloodGroup=v); }
+    $('#pe',m).onsubmit=async e=>{ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); const patch={};
+      for(const [k,,type,req] of S.f){
+        let v = k in st ? st[k] : f[k]; if(v===undefined) continue;
+        if(k==='roles'){ patch.roles=v==='both'?['donor','receiver']:[v]; continue; }
+        if(typeof v==='string') v=v.trim();
+        if(type==='tel'&&v){ v=RS.digits(v); if(v.length!==10){ toast('Check the number',`${PF[key].f.find(x=>x[0]===k)[1]}: enter 10 digits.`,'err'); return; } }
+        if(type==='number'&&v!=='') v=+v;
+        if(req&&!filled(v)){ toast('Required',`${PF[key].f.find(x=>x[0]===k)[1]} can't be empty.`,'err'); return; }
+        if(k==='mobile'&&ME.login==='mobile') continue;
+        patch[k]=v;
+      }
+      try{ ME=await RS.updateMe(patch); close(); toast('Saved','Your profile is updated.','ok'); vProfile(); }catch(err){ toast('Could not save',err.message,'err'); } };
+  });
+}
 async function vProfile(){
-  ME=await RS.me(); const st={roles:ME.roles.slice(),bloodGroup:ME.bloodGroup,gender:ME.gender||'M'};
-  B().innerHTML=`<h1 class="t">My <em>profile</em></h1><p class="muted small" style="margin-bottom:16px">Member since ${fmtDate(ME.createdAt)}</p>
-  ${memberCard(ME)}
-  <form class="form glass" id="f" style="padding:18px;margin-top:14px">
-    <label class="field"><span>Full name</span><input class="input" name="name" value="${esc(ME.name)}" required></label>
-    <div class="field"><span>I am a</span><div class="seg" id="rs"><button data-v="donor">Donor</button><button data-v="receiver">Receiver</button><button data-v="both">Both</button></div></div>
-    <div class="field"><span>Blood group</span><div class="groups" id="gp"></div></div>
-    <div class="row2"><label class="field"><span>Town / city</span><input class="input" name="city" value="${esc(ME.city)}" required></label><label class="field"><span>Area</span><input class="input" name="area" value="${esc(ME.area||'')}"></label></div>
-    <label class="field"><span>Last blood donation</span><input class="input" type="date" name="lastDonation" max="${new Date().toISOString().slice(0,10)}" value="${esc(ME.lastDonation||'')}"></label>
-    <label class="field"><span>Mobile number${ME.login==='mobile'?' (your sign-in)':''}</span><input class="input" name="mobile" inputmode="numeric" value="${esc(ME.mobile||'')}" required ${ME.login==='mobile'?'readonly':''}></label>
-    <div class="field"><span>Signed in with</span><input class="input" value="${ME.login==='mobile'?'Mobile number + password':'Google · '+esc(ME.email||'')}" disabled></div>
-    <button class="btn btn-primary btn-block" id="save">Save changes</button>
-  </form>
+  ME=await RS.me(); const u=ME; const pc=completeness(u); const el=eligibility(u); const donor=isDonor(u);
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const initials=esc((u.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase());
+  const section=key=>{ const S=PF[key]; const rows=S.f.map(([k,l,type])=>{ const v=pfShow(u,k,type); return `<div class="pr"><span>${l}</span><b class="${v?'':'add'}">${v?esc(v):'Add'}</b></div>`; }).join('');
+    return `<section class="psec glass"><header><span class="pi">${icon(S.i)}</span><b>${S.t}</b><button class="pedit" data-s="${key}">${icon('edit')}Edit</button></header>${rows}</section>`; };
+  B().innerHTML=`
+  <div class="phero glass hl">
+    <div class="pav">${u.photo?`<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${initials}</span>`}<i>${esc(u.bloodGroup)}</i></div>
+    <h1>${esc(u.name)}</h1><p class="pcode">${esc(u.code)}</p>
+    <div class="pchips">${(u.roles||[]).map(r=>`<span class="chip">${icon(r==='donor'?'heart':'drop')}${r==='donor'?'Donor':'Receiver'}</span>`).join('')}<span class="chip">${icon('pin')}${esc(u.city)}</span>${u.rotarian==='Yes'?`<span class="chip gold">${icon('star')}Rotarian</span>`:''}</div>
+    <div class="pstats"><div><b>${esc(u.bloodGroup)}</b><span>Blood group</span></div><div><b>${donor?(el.ok?'Ready':el.days+' d'):'—'}</b><span>${donor?(el.ok?'to donate':'until eligible'):'Not a donor'}</span></div><div><b>${filled(u.timesDonated)?esc(u.timesDonated):'—'}</b><span>Donations</span></div></div>
+  </div>
+  ${pc<100?`<button class="pcomp glass" data-s="${OPTIONAL.map(k=>Object.keys(PF).find(s=>PF[s].f.some(f=>f[0]===k))).find((s,i)=>!filled(u[OPTIONAL[i]]))||'health'}">
+    <div class="pring" style="--p:${pc}"><b>${pc}%</b></div><div class="tx"><b>Complete your profile</b><span>Add travel, health and availability details so we can match you faster and safer.</span></div>${icon('right')}</button>`:''}
+  <h2 class="s">My card</h2>${memberCard(u)}
+  <h2 class="s">About me</h2>
+  <div class="stack">${Object.keys(PF).map(section).join('')}</div>
+  <h2 class="s">Account</h2>
+  <section class="psec glass">
+    <div class="pr"><span>Signed in with</span><b>${u.login==='mobile'?'Mobile number · +91 '+esc(u.mobile):'Google · '+esc(u.email||'')}</b></div>
+    <div class="pr"><span>Member since</span><b>${fmtDate(u.createdAt)}</b></div>
+    <div class="pr"><span>Home-screen alerts</span><b class="${perm==='granted'?'ok':'add'}">${perm==='granted'?'On':perm==='denied'?'Blocked in browser settings':'Off'}</b></div>
+  </section>
   <div class="actions">
+    ${perm!=='granted'?`<button class="btn btn-gold btn-block" id="perm">${icon('bell')}Turn on home-screen alerts</button>`:''}
     <button class="btn btn-ghost btn-block hide" id="inst">${icon('download')}Install Life Drop on this phone</button>
-    <button class="btn btn-ghost btn-block" id="perm">${icon('bell')}Notification settings</button>
     <button class="btn btn-block" id="out" style="color:var(--bad)">${icon('logout')}Sign out</button>
   </div>
   <p class="tiny faint" style="text-align:center;margin-top:16px">Life Drop · an initiative of Rotary Club of Bhatagram</p>`;
-  const rv=st.roles.length>1?'both':st.roles[0]; seg($('#rs'),rv,v=>st.roles=v==='both'?['donor','receiver']:[v]);
-  groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v);
-  $('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-    if(RS.digits(f.mobile).length!==10){toast('Check your mobile number','Enter a 10-digit number.','err');return;}
-    try{ME=await RS.updateMe({name:f.name.trim(),mobile:RS.digits(f.mobile),city:f.city.trim(),area:(f.area||'').trim(),lastDonation:f.lastDonation||'',roles:st.roles,bloodGroup:st.bloodGroup});toast('Profile saved','','ok');vProfile();}catch(err){toast('Could not save',err.message,'err');}};
+  $$('[data-s]').forEach(b=>b.onclick=()=>editSection(b.dataset.s));
   $('#out').onclick=async()=>{await RS.logout();ME=null;AU=null;location.hash='#/welcome';};
-  $('#perm').onclick=askPermission;
+  $('#perm')?.addEventListener('click',async()=>{await askPermission();vProfile();});
   if(window.PWA&&PWA.canInstall()){ $('#inst').classList.remove('hide'); $('#inst').onclick=async()=>{await PWA.install(); if(!PWA.canInstall()) $('#inst').classList.add('hide');}; }
 }
 
@@ -501,7 +596,7 @@ async function askPermission(){
   if(!('Notification' in window)){toast('Not supported here','Add Life Drop to your home screen first, then try again.','err');return;}
   if(Notification.permission==='denied'){toast('Notifications are blocked','Allow them in your browser settings for this site.','err');return;}
   const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(p==='granted'){toast('Alerts are on','We\'ll notify you when your blood group is needed.','ok');UI.sysNotify('Life Drop alerts are on','You\'ll be notified when your blood group is needed.');}
+  if(p==='granted'){ const push=await RS.enablePush(); toast('Alerts are on',push?'You\'ll get a notification on your home screen whenever your blood group is needed, even when the app is closed.':'We\'ll notify you when your blood group is needed.','ok'); UI.sysNotify('Life Drop alerts are on','You\'ll be notified when your blood group is needed.'); }
 }
 let knownIds=null;
 async function checkFeed(){
@@ -521,6 +616,7 @@ async function updateDot(feed){
 window.addEventListener('hashchange',route);
 (async()=>{
   AU=await RS.authUser(); ME=await RS.me(); await checkFeed(); await route(); UI.registerSW();
+  if(ME&&('Notification' in window)&&Notification.permission==='granted') RS.enablePush();
   RS.subscribe(async()=>{ const was=(ME&&ME.uid)||'', wasA=(AU&&AU.uid)||''; AU=await RS.authUser(); ME=await RS.me(); if(((ME&&ME.uid)||'')!==was||((AU&&AU.uid)||'')!==wasA){ knownIds=null; route(); } await checkFeed();
     const r=location.hash.replace(/^#\/?/,'').split('/')[0]; if(['home','live','alerts'].includes(r)) routes[r](); });
   if(RS.LIVE) setInterval(checkFeed,60000);

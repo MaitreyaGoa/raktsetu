@@ -17,7 +17,8 @@ window.RS_CONFIG = {
     email: "rcbhatagram@gmail.com"
   },
 
-  // Admins sign in at /admin.html with these emails (Firebase Email/Password users).
+  // Admins sign in at /admin.html with Google using these emails. (Admin review of requests is paused:
+  // requests now go live at once. The admin console still works for members, broadcasts and closing requests.)
   // Keep this list in sync with firestore.rules.
   admins: ["rcbhatagram@gmail.com", "maitreyahhh@gmail.com"],
 
@@ -29,6 +30,11 @@ window.RS_CONFIG = {
     messagingSenderId: "555128936916",
     appId: "1:555128936916:web:9bb5d56ed7f6da30871e41"
   },
+
+  // Home-screen alerts (Firebase Cloud Messaging). Paste the "Web Push certificate" key pair here:
+  // Firebase console -> Project settings -> Cloud Messaging -> Web configuration -> Generate key pair.
+  // Leave empty to keep alerts in-app only.
+  push: { vapidKey: "" },
 
   // Members sign in with mobile number + password. Firebase stores them as
   // <10-digit-mobile>@<this domain>. No mail is ever sent there.
