@@ -3,7 +3,7 @@
    - PREVIEW (no Firebase keys): everything lives in this browser's localStorage,
      seeded with demo data. Shared between index/app/admin pages on the same site,
      so a request raised in the app shows up in admin and its alert comes back.
-   - LIVE: Firebase Auth (mobile number + password) + Cloud Firestore. */
+   - LIVE: Firebase Auth (Google, or mobile number + password) + Cloud Firestore. */
 (function () {
   const C = window.RS_CONFIG || {};
   const LIVE = !!(C.firebase && C.firebase.apiKey);
@@ -94,11 +94,27 @@
         const u = db().users.find(x => x.uid === g.uid); if (u && u.active === false) throw new Error('This account is paused. Please contact the Life Drop admin.');
         ls.set(SKEY, g.uid); emit(); return wait(strip(u) || null);
       },
+      async mobileSignIn(mobile, pw) {
+        // Preview only: accounts live in this browser (rs_musers: mobile -> {uid, pw}).
+        const m = digits(mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        let accs = {}; try { accs = JSON.parse(ls.get('rs_musers')) || {}; } catch (e) {}
+        const a = accs[m]; if (!a || a.pw !== pw) throw new Error('Mobile number or password is incorrect.');
+        const u = db().users.find(x => x.uid === a.uid); if (u && u.active === false) throw new Error('This account is paused. Please contact the Life Drop admin.');
+        ls.set('rs_guser', JSON.stringify({ uid: a.uid, name: '', email: '', photo: '', mobile: m })); ls.set(SKEY, a.uid); emit(); return wait(strip(u) || null);
+      },
+      async mobileSignUp(mobile, pw) {
+        const m = digits(mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        if ((pw || '').length < 6) throw new Error('Password must be at least 6 characters.');
+        let accs = {}; try { accs = JSON.parse(ls.get('rs_musers')) || {}; } catch (e) {}
+        if (accs[m]) throw new Error('This mobile number is already registered. Please sign in.');
+        const uid_ = 'm' + id(); accs[m] = { uid: uid_, pw }; ls.set('rs_musers', JSON.stringify(accs));
+        ls.set('rs_guser', JSON.stringify({ uid: uid_, name: '', email: '', photo: '', mobile: m })); ls.set(SKEY, uid_); emit(); return wait(null);
+      },
       async authUser() { const id_ = meUid(); if (!id_) return null; let g = null; try { g = JSON.parse(ls.get('rs_guser')); } catch (e) {} return g && g.uid === id_ ? g : { uid: id_, name: '', email: '', photo: '' }; },
       async completeProfile(p) {
-        const d = db(); const a = await this.authUser(); if (!a) throw new Error('Please sign in with Google first.');
-        const m = digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
-        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email, photo: a.photo || '', mobile: m, gender: p.gender, age: +p.age || null,
+        const d = db(); const a = await this.authUser(); if (!a) throw new Error('Please sign in first.');
+        const m = a.mobile || digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email || '', login: a.mobile ? 'mobile' : 'google', photo: a.photo || '', mobile: m, gender: p.gender, age: +p.age || null,
           bloodGroup: p.bloodGroup, roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '',
           available: p.roles.includes('donor'), active: true, createdAt: now() };
         d.users = d.users.filter(x => x.uid !== a.uid); d.users.push(u); persist(); return wait(strip(u));
@@ -197,7 +213,8 @@
       if (c.includes('unauthorized-domain')) return new Error('This website address is not yet allowed for Google sign-in. Please contact the Life Drop admin.');
       if (c.includes('network-request-failed')) return new Error('No internet connection. Please try again.');
       if (c.includes('email-already-in-use')) return new Error('This mobile number is already registered. Please sign in.');
-      if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return new Error('Mobile number / email or password is incorrect.');
+      if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email')) return new Error('Mobile number or password is incorrect.');
+      if (c.includes('operation-not-allowed')) return new Error('Mobile sign-in is not switched on yet. Please use Continue with Google, or contact the Life Drop admin.');
       if (c.includes('weak-password')) return new Error('Password must be at least 6 characters.');
       if (c.includes('too-many-requests')) return new Error('Too many attempts. Please wait a minute and try again.');
       if (c.includes('permission-denied')) return new Error('Permission denied. Please contact the Life Drop admin.');
@@ -221,11 +238,27 @@
         if (s.exists && s.data().active === false) { await auth.signOut(); throw new Error('This account is paused. Please contact the Life Drop admin.'); }
         return s.exists ? s.data() : null;
       }),
-      async authUser() { const { auth } = await fb(); const u = auth.currentUser; return u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null; },
+      // Mobile + password: Firebase Email/Password provider with <mobile>@<loginDomain> as the login. No SMS or email is sent.
+      mobileSignIn: guard(async (mobile, pw) => {
+        const m = digits(mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const { auth, db } = await fb(); await auth.signInWithEmailAndPassword(email(m), pw);
+        const s = await db.collection('users').doc(auth.currentUser.uid).get();
+        if (s.exists && s.data().active === false) { await auth.signOut(); throw new Error('This account is paused. Please contact the Life Drop admin.'); }
+        return s.exists ? s.data() : null;
+      }),
+      mobileSignUp: guard(async (mobile, pw) => {
+        const m = digits(mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const { auth } = await fb(); await auth.createUserWithEmailAndPassword(email(m), pw); return null;
+      }),
+      async authUser() {
+        const { auth } = await fb(); const u = auth.currentUser; if (!u) return null;
+        const dom = '@' + (C.loginDomain || 'members.raktsetu.app'); const mob = (u.email || '').endsWith(dom) ? u.email.slice(0, -dom.length) : '';
+        return { uid: u.uid, name: u.displayName || '', email: mob ? '' : (u.email || ''), photo: u.photoURL || '', mobile: mob };
+      },
       completeProfile: guard(async p => {
-        const { auth, db } = await fb(); const a = auth.currentUser; if (!a) throw new Error('Please sign in with Google first.');
-        const m = digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
-        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email || '', photo: a.photoURL || '', mobile: m, gender: p.gender, age: +p.age || null,
+        const { auth, db } = await fb(); const a = await api.authUser(); if (!a) throw new Error('Please sign in first.');
+        const m = a.mobile || digits(p.mobile); if (m.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+        const u = { uid: a.uid, code: newCode(), name: p.name.trim(), email: a.email || '', login: a.mobile ? 'mobile' : 'google', photo: a.photo || '', mobile: m, gender: p.gender, age: +p.age || null,
           bloodGroup: p.bloodGroup, roles: p.roles, city: p.city.trim(), area: (p.area || '').trim(), lastDonation: p.lastDonation || '',
           available: p.roles.includes('donor'), active: true, createdAt: now() };
         await db.collection('users').doc(u.uid).set(u); emit(); return u;

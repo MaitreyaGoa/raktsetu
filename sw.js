@@ -2,11 +2,11 @@
    - precaches the app shell so it opens instantly and works offline
    - network-first for pages (always fresh), stale-while-revalidate for assets
    - shows push notifications (ready for Firebase Cloud Messaging) and opens the right screen on tap */
-const VERSION = 'rbbg-v10';
+const VERSION = 'rbbg-v11';
 const SHELL = ['./', 'index.html', 'app.html', 'admin.html', 'offline.html', 'manifest.webmanifest',
   'css/rs.css', 'js/config.js', 'js/store.js', 'js/ui.js', 'js/pwa.js',
   'assets/mark.webp', 'assets/mark.png', 'assets/logo-full.png', 'assets/icon-any-192.png', 'assets/icon-maskable-192.png', 'assets/badge-96.png',
-  'assets/rc-bhatagram.webp', 'assets/rc-bhatagram-512.webp', 'assets/president.jpg',
+  'assets/rc-bhatagram.webp', 'assets/rc-bhatagram-512.webp',
   'assets/fonts/jakarta.woff2', 'assets/fonts/instrument.woff2', 'assets/fonts/instrument-italic.woff2'];
 
 self.addEventListener('install', e => {

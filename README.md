@@ -19,7 +19,7 @@ assets/               RaktSetu logo + icons, club logo, self-hosted fonts
 
 ## How it works
 
-1. **Register** as Donor, Receiver or Both (mobile number + password). Each member gets an ID like `RS-7KQ2MX` and a member card.
+1. **Register** as Donor, Receiver or Both (Google, or mobile number + password). Each member gets an ID like `RS-7KQ2MX` and a member card.
 2. **Request blood**: patient, blood group, component, units, needed-by date, urgency, hospital, town, contact.
 3. **Admin verifies** the request (Pending tab), then **Approve & notify**: matching donors (red-cell compatible, available), all donors, all receivers, everyone, or hand-picked donors, optionally only in the patient's town.
 4. Members see the alert in **Alerts** (and as a phone notification when allowed). Donors tap **I can donate**; their name and number go to the family, who see them on the request page with Call / WhatsApp buttons.
@@ -31,8 +31,10 @@ Donor eligibility: last donation + 90 days (men) / 120 days (women) is shown as 
 
 Firebase project **rotary-blood-bank-goa** (Firestore in asia-south1 Mumbai, rules from `firestore.rules`, authorised domains rcbloodbank.com + www). Keys are in `js/config.js`.
 
-**Sign-in is Google only** (Email/Password is switched off in Firebase).
-- Members tap **Continue with Google**; first-timers then fill a short profile (role, name, mobile, gender, age, town, blood group). The mobile number is contact info only.
+**Members sign in with Google or with mobile number + password.**
+- **Continue with Google**, or **mobile number + password** (Sign in / New account tabs on the welcome screen). First-timers then fill a short profile (role, name, mobile, gender, age, town, blood group).
+- Mobile accounts use Firebase's Email/Password provider with `<10-digit-mobile>@members.raktsetu.app` as the login (`loginDomain` in `js/config.js`). No SMS or email is sent, so it is free. **Firebase console → Authentication → Sign-in method → Email/Password must be Enabled.**
+- Forgotten password: the member contacts the admin; in Firebase console → Authentication → Users, find `<mobile>@members.raktsetu.app` → Reset password / delete so they can re-register.
 - Admins open `/admin.html` → **Sign in with Google** with `rcbhatagram@gmail.com` (official) or `maitreyahhh@gmail.com`. To add an admin, add the email in both `js/config.js` (`admins`) and `firestore.rules` (`isAdmin`), then publish the rules in the Firebase console.
 
 ## Preview mode (no Firebase keys)

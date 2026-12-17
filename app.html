@@ -141,6 +141,10 @@ h2.s a{font-size:.82rem;color:var(--rose);text-decoration:none;font-weight:700}
 .welcome .rcx img{width:56px;height:56px;border-radius:50%}
 .gbtn{background:#fff;color:#1f1f1f;height:56px;font-size:1rem;box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
 .gbtn:hover{transform:translateY(-2px)}.gbtn svg{width:22px;height:22px}
+.or{display:flex;align-items:center;gap:10px;color:var(--faint,#8a8a99);font-size:.74rem;margin:8px 0 2px}.or:before,.or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06)}
+.mseg button{height:38px;border-radius:10px;font-weight:700;font-size:.86rem;color:var(--mute)}.mseg button.on{background:rgba(255,255,255,.14);color:var(--ink)}
+.mform{display:grid;gap:10px;text-align:left}.mform .field span{font-size:.78rem}
 .gwho{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;margin-bottom:18px}
 .gwho img,.gwho>span{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--glass3);font-weight:800}
 .gwho b{display:block;font-size:.92rem}.gwho div span{font-size:.78rem;color:var(--mute)}
@@ -242,22 +246,47 @@ async function doGoogle(btn){
   catch(err){ toast('Could not sign in with Google',err.message,'err'); b.disabled=false; b.innerHTML=old; }
 }
 async function vWelcome(){
+  const signup=/[?&]new=1/.test(location.hash);
   B().innerHTML=`<div class="welcome"><img class="lg" src="assets/mark.webp" alt="Life Drop logo"><h1>Every drop finds <em class="grad-text">its way.</em></h1>
   <p>Goa's blood donor network. Register once; we'll alert you when your blood group is needed nearby.</p>
-  <div class="btns">${googleBtn()}<p class="tiny faint" style="margin-top:4px">New or returning, just continue with your Google account. First-timers fill a one-minute profile.</p><a class="btn btn-block" href="index.html" style="color:var(--mute)">About Life Drop</a></div>
-  <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>A project funded by<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b><br><span class="tiny">President: Rtn. Nikhil Jayant Dixit</span></div></div></div>`;
+  <div class="btns">${googleBtn()}
+    <div class="or"><span>or use your mobile number</span></div>
+    <div class="mseg" role="tablist"><button type="button" data-m="in" class="${signup?'':'on'}">Sign in</button><button type="button" data-m="up" class="${signup?'on':''}">New account</button></div>
+    <form class="form mform" id="mf" autocomplete="on">
+      <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" autocomplete="username tel" placeholder="10-digit mobile" required></label>
+      <label class="field"><span>Password</span><input class="input" name="pw" type="password" minlength="6" autocomplete="${signup?'new-password':'current-password'}" placeholder="${signup?'At least 6 characters':'Your password'}" required></label>
+      <label class="field ${signup?'':'hide'}" id="pw2w"><span>Confirm password</span><input class="input" name="pw2" type="password" minlength="6" autocomplete="new-password" ${signup?'required':''}></label>
+      <button class="btn btn-primary btn-block" id="mgo">${signup?'Create account':'Sign in'}</button>
+      <button type="button" class="tiny faint" id="forgot" style="justify-self:center">Forgot password?</button>
+    </form>
+    <a class="btn btn-block" href="index.html" style="color:var(--mute)">About Life Drop</a></div>
+  <div class="rcx"><img src="assets/rc-bhatagram.webp" alt="Rotary Club of Bhatagram logo"><div>An initiative of<br><b style="color:var(--ink)">Rotary Club of Bhatagram</b></div></div></div>`;
   $('#gsign').onclick=()=>doGoogle();
+  let mode=signup?'up':'in';
+  const setMode=m=>{ mode=m; $$('.mseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); const up=m==='up';
+    $('#pw2w').classList.toggle('hide',!up); $('[name=pw2]').required=up; $('[name=pw]').autocomplete=up?'new-password':'current-password';
+    $('[name=pw]').placeholder=up?'At least 6 characters':'Your password'; $('#mgo').textContent=up?'Create account':'Sign in'; $('#forgot').classList.toggle('hide',up); };
+  $$('.mseg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  $('#forgot').onclick=()=>toast('Forgot your password?',`Contact the Life Drop admin${RS.cfg.app.helpline?' on '+RS.cfg.app.helpline:' at '+RS.cfg.app.email} with your registered mobile number to reset it. Or use Continue with Google.`,'info');
+  $('#mf').onsubmit=async e=>{ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); const m=RS.digits(f.mobile);
+    if(m.length!==10){toast('Check your mobile number','Enter a 10-digit number.','err');return;}
+    if(mode==='up'&&f.pw!==f.pw2){toast('Passwords do not match','Type the same password twice.','err');return;}
+    const b=$('#mgo'),old=b.textContent; b.disabled=true; b.textContent=mode==='up'?'Creating…':'Signing in…';
+    try{ if(mode==='up') await RS.mobileSignUp(m,f.pw); else await RS.mobileSignIn(m,f.pw);
+      AU=await RS.authUser(); ME=await RS.me();
+      if(ME){ toast('Signed in',`Welcome back, ${first(ME.name)}.`,'ok'); goNext(); } else if(AU){ location.hash='#/register'; } }
+    catch(err){ toast(mode==='up'?'Could not create account':'Could not sign in',err.message,'err'); b.disabled=false; b.textContent=old; } };
 }
 async function vRegister(){
   AU=AU||await RS.authUser(); if(!AU){ location.hash='#/welcome'; return; }
-  const st={step:1,roles:['donor'],gender:'M',bloodGroup:'',never:false,name:AU.name||''};
+  const st={step:1,roles:['donor'],gender:'M',bloodGroup:'',never:false,name:AU.name||'',mobile:AU.mobile||''};
   const q=new URLSearchParams(location.hash.split('?')[1]||''); if(q.get('role')==='receiver') st.roles=['receiver'];
   const draw=()=>{
     const prog=`<div class="prog">${[1,2,3].map(i=>`<i class="${i<=st.step?'on':''}"></i>`).join('')}</div>`;
     let h='';
     if(st.step===1){
       const r=(k,i,t,s)=>`<button type="button" class="role glass ${JSON.stringify(st.roles)===JSON.stringify(k)?'on':''}" data-r='${JSON.stringify(k)}'><span class="ri">${icon(i)}</span><span><b>${t}</b><span>${s}</span></span><span class="tick">${icon('check')}</span></button>`;
-      h=`<div class="gwho glass">${AU.photo?`<img src="${esc(AU.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((AU.name||'?')[0])}</span>`}<div><b>${esc(AU.name||'Signed in')}</b><span>${esc(AU.email||'')}</span></div><button type="button" class="tiny" id="swap" style="color:var(--rose);font-weight:700;margin-left:auto">Switch</button></div>
+      h=`<div class="gwho glass">${AU.photo?`<img src="${esc(AU.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((AU.name||'?')[0])}</span>`}<div><b>${esc(AU.name||(AU.mobile?'Mobile account':'Signed in'))}</b><span>${esc(AU.email||(AU.mobile?'+91 '+AU.mobile:''))}</span></div><button type="button" class="tiny" id="swap" style="color:var(--rose);font-weight:700;margin-left:auto">Switch</button></div>
       <h1 class="t">Join <em>the donor network.</em></h1><p class="muted" style="margin-bottom:20px">Almost done. How would you like to take part?</p>
       <div class="roles">${r(['donor'],'heart','Donor','Get an alert when your blood group can save a life.')}${r(['receiver'],'drop','Receiver','Raise blood requests for a patient or family member.')}${r(['donor','receiver'],'users','Both','Donate when you can, request when you need.')}</div>
       <button class="btn btn-primary btn-block" id="next" style="margin-top:22px">Continue ${icon('right')}</button>`;
@@ -265,7 +294,7 @@ async function vRegister(){
       h=`<h1 class="t">About <em>you.</em></h1><p class="muted" style="margin-bottom:20px">Your mobile number is shared with a patient's family only when you offer to donate.</p>
       <form class="form" id="f2">
         <label class="field"><span>Full name <b>*</b></span><input class="input" name="name" value="${esc(st.name||'')}" autocomplete="name" required></label>
-        <label class="field"><span>Mobile number <b>*</b></span><input class="input" name="mobile" value="${esc(st.mobile||'')}" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" pattern="[0-9 +]{10,14}" required></label>
+        <label class="field"><span>Mobile number <b>*</b></span><input class="input" name="mobile" value="${esc(st.mobile||'')}" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" pattern="[0-9 +]{10,14}" required ${AU.mobile?'readonly':''}></label>
         <div class="field"><span>Gender</span><div class="seg" id="gseg"><button data-v="M">Male</button><button data-v="F">Female</button><button data-v="O">Other</button></div></div>
         <div class="row2"><label class="field"><span>Age <b>*</b></span><input class="input" name="age" type="number" min="16" max="90" inputmode="numeric" value="${esc(st.age||'')}" required></label>
         <label class="field"><span>Town / city <b>*</b></span><input class="input" name="city" list="towns" value="${esc(st.city||'')}" placeholder="e.g. Bicholim" required></label></div>
@@ -447,8 +476,8 @@ async function vProfile(){
     <div class="field"><span>Blood group</span><div class="groups" id="gp"></div></div>
     <div class="row2"><label class="field"><span>Town / city</span><input class="input" name="city" value="${esc(ME.city)}" required></label><label class="field"><span>Area</span><input class="input" name="area" value="${esc(ME.area||'')}"></label></div>
     <label class="field"><span>Last blood donation</span><input class="input" type="date" name="lastDonation" max="${new Date().toISOString().slice(0,10)}" value="${esc(ME.lastDonation||'')}"></label>
-    <label class="field"><span>Mobile number</span><input class="input" name="mobile" inputmode="numeric" value="${esc(ME.mobile||'')}" required></label>
-    <div class="field"><span>Signed in with Google</span><input class="input" value="${esc(ME.email||'')}" disabled></div>
+    <label class="field"><span>Mobile number${ME.login==='mobile'?' (your sign-in)':''}</span><input class="input" name="mobile" inputmode="numeric" value="${esc(ME.mobile||'')}" required ${ME.login==='mobile'?'readonly':''}></label>
+    <div class="field"><span>Signed in with</span><input class="input" value="${ME.login==='mobile'?'Mobile number + password':'Google · '+esc(ME.email||'')}" disabled></div>
     <button class="btn btn-primary btn-block" id="save">Save changes</button>
   </form>
   <div class="actions">
@@ -456,7 +485,7 @@ async function vProfile(){
     <button class="btn btn-ghost btn-block" id="perm">${icon('bell')}Notification settings</button>
     <button class="btn btn-block" id="out" style="color:var(--bad)">${icon('logout')}Sign out</button>
   </div>
-  <p class="tiny faint" style="text-align:center;margin-top:16px">Life Drop · a project funded by Rotary Club of Bhatagram</p>`;
+  <p class="tiny faint" style="text-align:center;margin-top:16px">Life Drop · an initiative of Rotary Club of Bhatagram</p>`;
   const rv=st.roles.length>1?'both':st.roles[0]; seg($('#rs'),rv,v=>st.roles=v==='both'?['donor','receiver']:[v]);
   groupPicker($('#gp'),st.bloodGroup,v=>st.bloodGroup=v);
   $('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));

@@ -2,7 +2,7 @@
   "id": "/app.html",
   "name": "Life Drop",
   "short_name": "Life Drop",
-  "description": "Goa's blood donor network, funded by Rotary Club of Bhatagram. Register as a donor or receiver, request blood, and get alerts when your blood group is needed.",
+  "description": "Goa's blood donor network, an initiative of Rotary Club of Bhatagram. Register as a donor or receiver, request blood, and get alerts when your blood group is needed.",
   "start_url": "./app.html?source=pwa#/home",
   "scope": "./",
   "display": "standalone",
